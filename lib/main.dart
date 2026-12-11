@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/ui/splash_screen.dart';
 import 'features/tuner/data/audio_input_service.dart';
 import 'features/tuner/data/pitch_analyzer.dart';
 import 'features/tuner/presentation/tuner_bloc/tuner_bloc.dart';
@@ -12,8 +15,34 @@ void main() {
   runApp(const TunerApp());
 }
 
-class TunerApp extends StatelessWidget {
+class TunerApp extends StatefulWidget {
   const new({super.key});
+
+  @override
+  State<TunerApp> createState() => _TunerAppState();
+}
+
+class _TunerAppState extends State<TunerApp> {
+  static const _splashDuration = Duration(milliseconds: 1400);
+
+  Timer? _splashTimer;
+  var _showSplash = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _splashTimer = Timer(_splashDuration, () {
+      if (mounted) {
+        setState(() => _showSplash = false);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _splashTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +56,12 @@ class TunerApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: buildTunerTheme(),
         themeMode: .dark,
-        home: const TunerScreen(),
+        home: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 350),
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: Curves.easeIn,
+          child: _showSplash ? const SplashScreen(key: ValueKey('splash')) : const TunerScreen(key: ValueKey('tuner')),
+        ),
       ),
     );
   }
