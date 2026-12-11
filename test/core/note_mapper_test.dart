@@ -18,9 +18,7 @@ void main() {
         8: 'Пятая октава',
       };
 
-      expected.forEach(
-        (octave, name) => expect(russianOctaveName(octave), name),
-      );
+      expected.forEach((octave, name) => expect(russianOctaveName(octave), name));
     });
 
     test('rejects octaves outside C0..C8', () {
@@ -135,9 +133,7 @@ void main() {
 
     test('flags readings within 3 cents as in tune', () {
       final inTune = NoteMapper.fromFrequency(440.0 * math.pow(2, 2.9 / 1200))!;
-      final outOfTune = NoteMapper.fromFrequency(
-        440.0 * math.pow(2, 3.5 / 1200),
-      )!;
+      final outOfTune = NoteMapper.fromFrequency(440.0 * math.pow(2, 3.5 / 1200))!;
 
       expect(inTune.isInTune, isTrue);
       expect(outOfTune.isInTune, isFalse);

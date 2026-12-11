@@ -36,12 +36,7 @@ String russianOctaveName(int octave) => switch (octave) {
 
 /// Snapshot of a measured frequency rounded to the nearest note.
 final class PitchReading extends Equatable {
-  const PitchReading({
-    required this.frequency,
-    required this.midiNote,
-    required this.cents,
-    required this.targetFrequency,
-  });
+  const new({required this.frequency, required this.midiNote, required this.cents, required this.targetFrequency});
 
   /// Measured frequency in Hz.
   final double frequency;
@@ -71,12 +66,7 @@ final class PitchReading extends Equatable {
   bool get isInTune => cents.abs() <= kInTuneCents;
 
   @override
-  List<Object?> get props => <Object?>[
-    frequency,
-    midiNote,
-    cents,
-    targetFrequency,
-  ];
+  List<Object?> get props => <Object?>[frequency, midiNote, cents, targetFrequency];
 }
 
 /// Converts frequencies to notes using a fixed A4 reference.
@@ -101,16 +91,13 @@ abstract final class NoteMapper {
   }
 
   /// Frequency of [midiNote] in Hz.
-  static double targetHz(int midiNote) =>
-      kA4Hz * math.pow(2, (midiNote - 69) / 12).toDouble();
+  static double targetHz(int midiNote) => kA4Hz * math.pow(2, (midiNote - 69) / 12).toDouble();
 
   /// Deviation of [hz] from [midiNote] in cents, `-50.0..50.0`.
-  static double centsOffset(double hz, int midiNote) =>
-      1200 * _log2(hz / targetHz(midiNote));
+  static double centsOffset(double hz, int midiNote) => 1200 * _log2(hz / targetHz(midiNote));
 
   /// International notation of [midiNote]: `E2`, `F#3`, `A4`.
-  static String spn(int midiNote) =>
-      '${_noteNames[midiNote % 12]}${midiNote ~/ 12 - 1}';
+  static String spn(int midiNote) => '${_noteNames[midiNote % 12]}${midiNote ~/ 12 - 1}';
 
   static double _log2(double value) => math.log(value) / math.ln2;
 

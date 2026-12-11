@@ -33,6 +33,10 @@ Skills live in `.agents/skills/` and are tracked in `skills-lock.json`.
 
 - Official Flutter skills — `flutter/agent-plugins` (`flutter-*`).
 - Official Dart skills — `dart-lang/skills` (`dart-*`).
+- Modern Dart features — `kevmoo/dash_skills` (`dart-modern-features`).
+- Effective Dart — `evanca/flutter-ai-rules` (`effective-dart`).
+- Local `dart-private-named-parameters` — Dart 3.12 private named parameters
+  (`this._x`); not tracked in `skills-lock.json`.
 - Material Design 3 — `hamen/material-3-skill` (`material-3`).
 - Bloc/Cubit — `andrewyng/context-hub` (`bloc-cubit`) plus the local
   `flutter-bloc-conventions` (names, `bloc_lint`); the local one is not tracked
@@ -54,6 +58,13 @@ fvm dart run skills_lint
 
 `fvm flutter test` also runs `test/skills_lint_test.dart`, so an invalid
 skill fails the test suite.
+
+## Style
+
+Line width is 120 characters, set by `formatter.page_width` in
+`analysis_options.yaml`; `fvm dart format lib test` enforces it. The SDK has no
+120-column lint (`lines_longer_than_80_chars` is hardcoded to 80), so formatting
+is the enforcement point and that lint stays disabled.
 
 ## MCP servers
 

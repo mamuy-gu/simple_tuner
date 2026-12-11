@@ -7,11 +7,7 @@ void main() {
     test('groups guitar tunings in picker order', () {
       final guitar = presetsFor(Instrument.guitar);
 
-      expect(guitar.map((preset) => preset.title), <String>[
-        'Стандартный',
-        'Drop D',
-        'Drop C',
-      ]);
+      expect(guitar.map((preset) => preset.title), <String>['Стандартный', 'Drop D', 'Drop C']);
       expect(guitar.map((preset) => preset.id), <TuningId>[
         TuningId.guitarStandard,
         TuningId.guitarDropD,
@@ -42,36 +38,15 @@ void main() {
     test('lists standard guitar strings from lowest to highest', () {
       final preset = presetsFor(Instrument.guitar).first;
 
-      expect(preset.stringLabels, <String>[
-        'E2',
-        'A2',
-        'D3',
-        'G3',
-        'B3',
-        'E4',
-      ]);
+      expect(preset.stringLabels, <String>['E2', 'A2', 'D3', 'G3', 'B3', 'E4']);
     });
 
     test('lists Drop D and Drop C strings', () {
       final dropD = presetsFor(Instrument.guitar)[1];
       final dropC = presetsFor(Instrument.guitar)[2];
 
-      expect(dropD.stringLabels, <String>[
-        'D2',
-        'A2',
-        'D3',
-        'G3',
-        'B3',
-        'E4',
-      ]);
-      expect(dropC.stringLabels, <String>[
-        'C2',
-        'G2',
-        'C3',
-        'F3',
-        'A3',
-        'D4',
-      ]);
+      expect(dropD.stringLabels, <String>['D2', 'A2', 'D3', 'G3', 'B3', 'E4']);
+      expect(dropC.stringLabels, <String>['C2', 'G2', 'C3', 'F3', 'A3', 'D4']);
     });
 
     test('lists standard bass strings E1 A1 D2 G2', () {
@@ -95,9 +70,7 @@ void main() {
     test('tunes every open string to itself at zero cents', () {
       for (final preset in kTuningPresets) {
         for (final midiNote in preset.openStrings) {
-          final reading = NoteMapper.fromFrequency(
-            NoteMapper.targetHz(midiNote),
-          )!;
+          final reading = NoteMapper.fromFrequency(NoteMapper.targetHz(midiNote))!;
 
           expect(reading.midiNote, midiNote);
           expect(reading.cents, 0);

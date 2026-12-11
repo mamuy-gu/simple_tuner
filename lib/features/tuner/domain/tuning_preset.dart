@@ -7,30 +7,18 @@ enum Instrument {
   bass('Бас-гитара'),
   ukulele('Укулеле');
 
-  const Instrument(this.label);
+  new(this.label);
 
   /// Russian label for the UI.
   final String label;
 }
 
 /// Identifier of a built-in tuning.
-enum TuningId {
-  chromatic,
-  guitarStandard,
-  guitarDropD,
-  guitarDropC,
-  bassStandard,
-  ukuleleStandard,
-}
+enum TuningId { chromatic, guitarStandard, guitarDropD, guitarDropC, bassStandard, ukuleleStandard }
 
 /// Built-in tuning: a name plus the open strings it contains.
 final class TuningPreset {
-  const TuningPreset({
-    required this.id,
-    required this.title,
-    required this.instrument,
-    required this.openStrings,
-  });
+  const new({required this.id, required this.title, required this.instrument, required this.openStrings});
 
   final TuningId id;
 
@@ -46,24 +34,15 @@ final class TuningPreset {
   bool get isChromatic => openStrings.isEmpty;
 
   /// Open strings in international notation: `['E2', 'A2', ...]`.
-  List<String> get stringLabels => <String>[
-    for (final midiNote in openStrings) NoteMapper.spn(midiNote),
-  ];
+  List<String> get stringLabels => <String>[for (final midiNote in openStrings) NoteMapper.spn(midiNote)];
 
   /// Frequencies of the open strings in Hz.
-  List<double> get stringFrequencies => <double>[
-    for (final midiNote in openStrings) NoteMapper.targetHz(midiNote),
-  ];
+  List<double> get stringFrequencies => <double>[for (final midiNote in openStrings) NoteMapper.targetHz(midiNote)];
 }
 
 /// Built-in presets in picker order.
 const List<TuningPreset> kTuningPresets = <TuningPreset>[
-  TuningPreset(
-    id: TuningId.chromatic,
-    title: 'Хроматический',
-    instrument: Instrument.chromatic,
-    openStrings: <int>[],
-  ),
+  TuningPreset(id: TuningId.chromatic, title: 'Хроматический', instrument: Instrument.chromatic, openStrings: <int>[]),
   TuningPreset(
     id: TuningId.guitarStandard,
     title: 'Стандартный',

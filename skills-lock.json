@@ -56,6 +56,14 @@
       "source": "dart-lang/skills",
       "sourceType": "github"
     },
+    "dart-modern-features": {
+      "commit": "3b788be08fcd98d64d7cdd5ee56e030e3093cc1d",
+      "computedHash": "a6e02ea6252424886694e2009c2647e78d51ff71dbd7bd89a0c7f29a06920155",
+      "installMode": "copy",
+      "skillPath": "skills/dart-modern-features/SKILL.md",
+      "source": "kevmoo/dash_skills",
+      "sourceType": "github"
+    },
     "dart-resolve-package-conflicts": {
       "commit": "f8b0bb938461e87c0fd0bd440f9777b7febc6c76",
       "computedHash": "0bdf74d7a0d3dfcd1b1f8a7d3014d65ad957c19adb3c2724387e3b7c75464725",
@@ -126,6 +134,14 @@
       "installMode": "copy",
       "skillPath": "skills/dart-write-documentation/SKILL.md",
       "source": "dart-lang/skills",
+      "sourceType": "github"
+    },
+    "effective-dart": {
+      "commit": "cd3a416156c446aa56fb086748afe1414fca4080",
+      "computedHash": "a31039188616270c11bd85e866a3e1dc792ab92ce9f52f3b86393bd5ea6738d1",
+      "installMode": "copy",
+      "skillPath": "skills/effective-dart/SKILL.md",
+      "source": "evanca/flutter-ai-rules",
       "sourceType": "github"
     },
     "flutter-add-integration-test": {
