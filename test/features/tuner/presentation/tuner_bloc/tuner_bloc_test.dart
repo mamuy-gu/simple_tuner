@@ -54,50 +54,6 @@ void main() {
       },
     );
 
-    final restartAnalyzers = <_FakePitchAnalyzer>[];
-    blocTest<TunerBloc, TunerState>(
-      'creates a fresh analyzer after stopping',
-      build: () => TunerBloc(
-        audio: audio,
-        createAnalyzer: () {
-          final analyzer = _FakePitchAnalyzer();
-          restartAnalyzers.add(analyzer);
-          return analyzer;
-        },
-      ),
-      act: (bloc) async {
-        bloc.add(const TunerStarted());
-        await pumpEventQueue();
-        bloc.add(const TunerStopped());
-        await pumpEventQueue();
-        bloc.add(const TunerStarted());
-      },
-      expect: () => [
-        isA<TunerInitial>().having(
-          (state) => state.isStarting,
-          'first start',
-          isTrue,
-        ),
-        isA<TunerListening>(),
-        isA<TunerInitial>().having(
-          (state) => state.isStarting,
-          'stopped',
-          isFalse,
-        ),
-        isA<TunerInitial>().having(
-          (state) => state.isStarting,
-          'second start',
-          isTrue,
-        ),
-        isA<TunerListening>(),
-      ],
-      verify: (_) {
-        expect(restartAnalyzers, hasLength(2));
-        expect(restartAnalyzers.first.startCalls, 1);
-        expect(restartAnalyzers.last.startCalls, 1);
-      },
-    );
-
     blocTest<TunerBloc, TunerState>(
       'emits permission denied',
       build: () {
@@ -190,32 +146,17 @@ void main() {
     );
   });
 
-  group('stop', () {
-    blocTest<TunerBloc, TunerState>(
-      'returns to the initial state and stops audio',
-      build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
-      act: (bloc) async {
-        bloc.add(const TunerStarted());
-        await pumpEventQueue();
-        bloc.add(const TunerStopped());
-      },
-      expect: () => [
-        isA<TunerInitial>().having(
-          (state) => state.isStarting,
-          'isStarting',
-          isTrue,
-        ),
-        isA<TunerListening>(),
-        isA<TunerInitial>().having(
-          (state) => state.isStarting,
-          'isStarting',
-          isFalse,
-        ),
-      ],
-      verify: (_) {
-        expect(audio.stopCalls, greaterThanOrEqualTo(1));
-      },
-    );
+  test('stops audio and disposes the analyzer when closed', () async {
+    final bloc = TunerBloc(audio: audio, createAnalyzer: () => analyzer)..add(const TunerStarted());
+    await pumpEventQueue();
+    expect(audio.started, isTrue);
+    expect(analyzer.started, isTrue);
+
+    await bloc.close();
+
+    expect(audio.stopCalls, 1);
+    expect(audio.started, isFalse);
+    expect(analyzer.started, isFalse);
   });
 
   group('preset and string selection', () {

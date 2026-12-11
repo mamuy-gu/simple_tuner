@@ -12,12 +12,10 @@ abstract class TunerEvent extends Equatable {
 }
 
 /// Starts the microphone and the pitch analyzer.
+///
+/// The app adds this event automatically when the BLoC is created and keeps
+/// listening until the BLoC is closed.
 final class TunerStarted extends TunerEvent {
-  const new();
-}
-
-/// Stops listening and returns to the idle state.
-final class TunerStopped extends TunerEvent {
   const new();
 }
 

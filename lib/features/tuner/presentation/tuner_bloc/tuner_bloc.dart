@@ -11,8 +11,9 @@ import 'tuner_state.dart';
 
 /// Coordinates permissions, audio capture, pitch analysis and string matching.
 ///
-/// Creates a fresh pitch analyzer for every listening session, because
-/// [PitchAnalyzer.dispose] closes its readings stream permanently.
+/// The app adds [TunerStarted] when the BLoC is created and keeps listening
+/// until [close]. Creates a fresh pitch analyzer for every listening session,
+/// because [PitchAnalyzer.dispose] closes its readings stream permanently.
 final class TunerBloc extends Bloc<TunerEvent, TunerState> {
   new({
     required this._audio,
@@ -20,7 +21,6 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     TuningPreset? initialPreset,
   }) : super(TunerInitial(preset: initialPreset ?? kTuningPresets.first)) {
     on<TunerStarted>(_onStart);
-    on<TunerStopped>(_onStop);
     on<TunerPresetSelected>(_onTunerPresetSelected);
     on<TunerStringSelected>(_onTunerStringSelected);
     on<TunerPitchUpdated>(_onTunerPitchUpdated);
@@ -126,24 +126,6 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     } finally {
       _isStarting = false;
     }
-  }
-
-  Future<void> _onStop(
-    TunerStopped event,
-    Emitter<TunerState> emit,
-  ) async {
-    if (_isStarting || state is! TunerListening) {
-      return;
-    }
-
-    final current = state;
-    await _teardown();
-    emit(
-      TunerInitial(
-        preset: current.preset,
-        selectedStringIndex: current.selectedStringIndex,
-      ),
-    );
   }
 
   void _onTunerPresetSelected(

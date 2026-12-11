@@ -5,6 +5,7 @@ import 'core/theme/app_theme.dart';
 import 'features/tuner/data/audio_input_service.dart';
 import 'features/tuner/data/pitch_analyzer.dart';
 import 'features/tuner/presentation/tuner_bloc/tuner_bloc.dart';
+import 'features/tuner/presentation/tuner_bloc/tuner_event.dart';
 import 'features/tuner/presentation/tuner_screen.dart';
 
 void main() {
@@ -20,7 +21,7 @@ class TunerApp extends StatelessWidget {
       create: (_) => TunerBloc(
         audio: AudioInputService(),
         createAnalyzer: createPitchAnalyzer,
-      ),
+      )..add(const TunerStarted()),
       child: MaterialApp(
         title: 'Тюнер',
         debugShowCheckedModeBanner: false,

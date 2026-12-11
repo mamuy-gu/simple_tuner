@@ -20,7 +20,7 @@ sealed class TunerState extends Equatable {
   List<Object?> get props => [preset.id, selectedStringIndex];
 }
 
-/// Idle state before the microphone starts.
+/// Initial state before automatic microphone startup completes.
 final class TunerInitial extends TunerState {
   const new({
     required super.preset,

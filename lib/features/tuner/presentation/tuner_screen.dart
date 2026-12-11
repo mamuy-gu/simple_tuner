@@ -80,16 +80,6 @@ class TunerScreen extends StatelessWidget {
                     BlocBuilder<TunerBloc, TunerState>(
                       builder: (context, state) => _ReadoutCard(state: state),
                     ),
-                    BlocSelector<TunerBloc, TunerState, _ActionKind>(
-                      selector: (state) => switch (state) {
-                        TunerListening() => .stop,
-                        TunerInitial(isStarting: true) => .starting,
-                        TunerPermissionDenied() => .retry,
-                        TunerError() => .retry,
-                        TunerInitial() => .start,
-                      },
-                      builder: (context, kind) => _ActionButton(kind: kind),
-                    ),
                     if (!kIsWeb)
                       BlocSelector<TunerBloc, TunerState, bool>(
                         selector: (state) => state is TunerPermissionDenied,
@@ -233,8 +223,8 @@ class _ReadoutCard extends StatelessWidget {
           ),
           TunerInitial() => const _StatusMessage(
             icon: Icons.mic_none,
-            title: 'Микрофон выключен',
-            body: 'Нажмите «Начать» и поднесите инструмент к микрофону.',
+            title: 'Микрофон включается...',
+            body: 'Запрашиваем доступ к микрофону.',
           ),
           TunerPermissionDenied(permanentlyDenied: final permanentlyDenied) => _StatusMessage(
             icon: Icons.mic_off,
@@ -412,41 +402,3 @@ class _NoteReadout extends StatelessWidget {
     );
   }
 }
-
-class _ActionButton extends StatelessWidget {
-  const new({required this.kind});
-
-  final _ActionKind kind;
-
-  @override
-  Widget build(BuildContext context) {
-    return switch (kind) {
-      _ActionKind.stop => FilledButton.icon(
-        onPressed: () => context.read<TunerBloc>().add(const TunerStopped()),
-        icon: const Icon(Icons.stop_rounded),
-        label: const Text('Остановить'),
-      ),
-      _ActionKind.starting => FilledButton.icon(
-        onPressed: null,
-        icon: const SizedBox(
-          width: 18,
-          height: 18,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-        label: const Text('Запуск...'),
-      ),
-      _ActionKind.retry => FilledButton.icon(
-        onPressed: () => context.read<TunerBloc>().add(const TunerStarted()),
-        icon: const Icon(Icons.refresh),
-        label: const Text('Повторить'),
-      ),
-      _ActionKind.start => FilledButton.icon(
-        onPressed: () => context.read<TunerBloc>().add(const TunerStarted()),
-        icon: const Icon(Icons.mic),
-        label: const Text('Начать'),
-      ),
-    };
-  }
-}
-
-enum _ActionKind { stop, starting, retry, start }

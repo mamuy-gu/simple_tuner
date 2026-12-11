@@ -13,7 +13,7 @@ import 'package:simple_tuner/features/tuner/presentation/tuner_bloc/tuner_state.
 import 'package:simple_tuner/features/tuner/presentation/tuner_screen.dart';
 
 void main() {
-  testWidgets('renders the idle tuner screen', (tester) async {
+  testWidgets('renders the initial tuner screen', (tester) async {
     final audio = _FakeAudioSource();
     final analyzer = _FakePitchAnalyzer();
     final bloc = TunerBloc(audio: audio, createAnalyzer: () => analyzer);
@@ -33,8 +33,8 @@ void main() {
     );
 
     expect(find.byType(TunerScreen), findsOneWidget);
-    expect(find.text('Начать'), findsOneWidget);
-    expect(find.text('Микрофон выключен'), findsOneWidget);
+    expect(find.text('Микрофон включается...'), findsOneWidget);
+    expect(find.byType(FilledButton), findsNothing);
   });
 
   testWidgets('shows the note readout', (tester) async {
@@ -77,8 +77,7 @@ void main() {
     expect(find.text('Большая октава'), findsOneWidget);
     expect(find.text('82.4 Гц'), findsOneWidget);
     expect(find.text('+10.0 ¢'), findsOneWidget);
-    expect(find.text('Остановить'), findsOneWidget);
-    expect(find.text('Начать'), findsNothing);
+    expect(find.byType(FilledButton), findsNothing);
   });
 }
 
