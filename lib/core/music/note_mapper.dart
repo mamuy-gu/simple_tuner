@@ -75,16 +75,24 @@ final class PitchReading extends Equatable {
 }
 
 /// Converts frequencies to notes using a fixed A4 reference.
+///
+/// This is a namespace of pure functions and intentionally has no instance
+/// members.
+// ignore: avoid_classes_with_only_static_members
 abstract final class NoteMapper {
   /// Maps [hz] to the nearest note.
   ///
   /// Returns `null` when the frequency sits more than 50 cents outside
   /// C1..C8, so silence, noise and clipping never produce a note.
   static PitchReading? fromFrequency(double hz) {
-    if (!hz.isFinite || hz <= 0) return null;
+    if (!hz.isFinite || hz <= 0) {
+      return null;
+    }
 
     final midiNote = (69 + 12 * _log2(hz / kA4Hz)).round();
-    if (midiNote < kMinMidiNote || midiNote > kMaxMidiNote) return null;
+    if (midiNote < kMinMidiNote || midiNote > kMaxMidiNote) {
+      return null;
+    }
 
     final target = targetHz(midiNote);
     return PitchReading(

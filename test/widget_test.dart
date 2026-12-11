@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:simple_tuner/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+  testWidgets('Counter increments smoke test', (tester) async {
     await tester.pumpWidget(const MyApp());
 
     expect(find.text('0'), findsOneWidget);

@@ -71,6 +71,10 @@ argument list keeps it one item per line. Add trailing commas to multi-parameter
 constructors and methods so their signatures stay vertical instead of stretching
 across the width.
 
+The lint set is self-contained: it is a copy of `eta_lints` from
+`etalon_mobile`, adjusted for Dart 3.14. Do not import `eta_lints` or
+`flutter_lints`; `flutter_lints` is no longer a dependency.
+
 ## MCP servers
 
 - `dart` — Dart and Flutter MCP server (`dart mcp-server`): analysis, runtime

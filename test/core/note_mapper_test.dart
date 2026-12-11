@@ -115,7 +115,9 @@ void main() {
     test('keeps every reading inside -50..50 cents', () {
       for (var hz = 20.0; hz < 5000; hz += 7.3) {
         final reading = NoteMapper.fromFrequency(hz);
-        if (reading == null) continue;
+        if (reading == null) {
+          continue;
+        }
 
         expect(reading.cents.abs(), lessThanOrEqualTo(50));
         expect(reading.midiNote, inInclusiveRange(24, 108));
