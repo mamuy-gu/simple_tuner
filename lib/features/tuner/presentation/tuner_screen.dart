@@ -24,68 +24,6 @@ class TunerScreen extends StatefulWidget {
 class _TunerScreenState extends State<TunerScreen> {
   var _wasInTune = false;
 
-  @override
-  Widget build(BuildContext context) {
-    return BlocListener<TunerBloc, TunerState>(
-      listener: _onStateChanged,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Тюнер'),
-          actions: [
-            IconButton(
-              onPressed: _showHelp,
-              tooltip: 'Справка',
-              icon: const Icon(Icons.info_outline),
-            ),
-          ],
-        ),
-        body: BlocBuilder<TunerBloc, TunerState>(
-          builder: (context, state) {
-            final preset = state.preset;
-            return SafeArea(
-              child: SingleChildScrollView(
-                padding: const .fromLTRB(16, 8, 16, 24),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
-                    child: Column(
-                      crossAxisAlignment: .stretch,
-                      children: [
-                        _InstrumentPicker(preset: preset),
-                        const SizedBox(height: 12),
-                        _TuningPicker(preset: preset),
-                        if (preset.openStrings.isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          _StringPicker(state: state),
-                        ],
-                        const SizedBox(height: 16),
-                        _Gauge(state: state),
-                        const SizedBox(height: 12),
-                        _ReadoutCard(state: state),
-                        const SizedBox(height: 16),
-                        _ActionButton(state: state),
-                        if (state is TunerPermissionDenied && !kIsWeb) ...[
-                          const SizedBox(height: 10),
-                          OutlinedButton.icon(
-                            onPressed: () {
-                              unawaited(openAppSettings());
-                            },
-                            icon: const Icon(Icons.settings_outlined),
-                            label: const Text('Открыть настройки'),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
   void _onStateChanged(
     BuildContext context,
     TunerState state,
@@ -97,11 +35,43 @@ class _TunerScreenState extends State<TunerScreen> {
     _wasInTune = isInTune;
   }
 
-  void _showHelp() {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => const _HelpSheet(),
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<TunerBloc, TunerState>(
+      listener: _onStateChanged,
+      child: Scaffold(
+        body: BlocBuilder<TunerBloc, TunerState>(
+          builder: (context, state) => SafeArea(
+              child: SingleChildScrollView(
+                padding: const .all(16.0),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: Column(
+                      spacing: 12.0,
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        _InstrumentPicker(preset: state.preset),
+                        _TuningPicker(preset: state.preset),
+                        if (state.preset.openStrings.isNotEmpty) _StringPicker(state: state),
+                        _Gauge(state: state),
+                        _ReadoutCard(state: state),
+                        _ActionButton(state: state),
+                        if (state is TunerPermissionDenied && !kIsWeb) ...[
+                          OutlinedButton.icon(
+                            onPressed: () => unawaited(openAppSettings()),
+                            icon: const Icon(Icons.settings_outlined),
+                            label: const Text('Открыть настройки'),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ),
+      ),
     );
   }
 }
@@ -220,49 +190,46 @@ class _ReadoutCard extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const .all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 176),
-          child: switch (current) {
-            TunerInitial(isStarting: true) => const _StatusMessage(
-              icon: Icons.hourglass_top,
-              title: 'Запуск микрофона...',
-              body: 'Разрешите доступ, если браузер или система его запросят.',
-              trailing: CircularProgressIndicator(),
-            ),
-            TunerInitial() => const _StatusMessage(
-              icon: Icons.mic_none,
-              title: 'Микрофон выключен',
-              body: 'Нажмите «Начать» и поднесите инструмент к микрофону.',
-            ),
-            TunerPermissionDenied(permanentlyDenied: final permanentlyDenied) => _StatusMessage(
-              icon: Icons.mic_off,
-              title: 'Нет доступа к микрофону',
-              body: permanentlyDenied
-                  ? kIsWeb
-                        ? 'Разрешите доступ в настройках браузера.'
-                        : 'Разрешите доступ в настройках приложения.'
-                  : 'Разрешите доступ к микрофону, чтобы начать настройку.',
-            ),
-            TunerError(message: final message) => _StatusMessage(
-              icon: Icons.error_outline,
-              title: 'Ошибка',
-              body: message,
-            ),
-            TunerListening() when reading == null => const _StatusMessage(
-              icon: Icons.graphic_eq,
-              title: 'Слушаю...',
-              body: 'Поднесите инструмент к микрофону и сыграйте струну.',
-            ),
-            TunerListening() => _NoteReadout(
-              reading: reading!,
-              cents: cents ?? reading.cents,
-              isInTune: listening?.isInTune ?? false,
-              activeStringLabel: listening?.activeStringLabel,
-              isAutoString: listening?.isAutoString ?? true,
-            ),
-          },
-        ),
+        padding: const .all(16.0),
+        child: switch (current) {
+          TunerInitial(isStarting: true) => const _StatusMessage(
+            icon: Icons.hourglass_top,
+            title: 'Запуск микрофона...',
+            body: 'Разрешите доступ, если браузер или система его запросят.',
+            trailing: CircularProgressIndicator(),
+          ),
+          TunerInitial() => const _StatusMessage(
+            icon: Icons.mic_none,
+            title: 'Микрофон выключен',
+            body: 'Нажмите «Начать» и поднесите инструмент к микрофону.',
+          ),
+          TunerPermissionDenied(permanentlyDenied: final permanentlyDenied) => _StatusMessage(
+            icon: Icons.mic_off,
+            title: 'Нет доступа к микрофону',
+            body: permanentlyDenied
+                ? kIsWeb
+                      ? 'Разрешите доступ в настройках браузера.'
+                      : 'Разрешите доступ в настройках приложения.'
+                : 'Разрешите доступ к микрофону, чтобы начать настройку.',
+          ),
+          TunerError(message: final message) => _StatusMessage(
+            icon: Icons.error_outline,
+            title: 'Ошибка',
+            body: message,
+          ),
+          TunerListening() when reading == null => const _StatusMessage(
+            icon: Icons.graphic_eq,
+            title: 'Слушаю...',
+            body: 'Поднесите инструмент к микрофону и сыграйте струну.',
+          ),
+          TunerListening() => _NoteReadout(
+            reading: reading!,
+            cents: cents ?? reading.cents,
+            isInTune: listening?.isInTune ?? false,
+            activeStringLabel: listening?.activeStringLabel,
+            isAutoString: listening?.isAutoString ?? true,
+          ),
+        },
       ),
     );
   }
@@ -445,40 +412,6 @@ class _ActionButton extends StatelessWidget {
       onPressed: () => bloc.add(const TunerStarted()),
       icon: Icon(isRetry ? Icons.refresh : Icons.mic),
       label: Text(isRetry ? 'Повторить' : 'Начать'),
-    );
-  }
-}
-
-class _HelpSheet extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const .fromLTRB(24, 0, 24, 32),
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .start,
-        children: [
-          Text('Как настроить', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 12),
-          Text(
-            '1. Нажмите «Начать» и разрешите доступ к микрофону.',
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '2. Выберите инструмент и строй.',
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '3. Сыграйте струну и настраивайте её, пока стрелка не окажется в зелёной зоне.',
-            style: theme.textTheme.bodyMedium,
-          ),
-        ],
-      ),
     );
   }
 }
