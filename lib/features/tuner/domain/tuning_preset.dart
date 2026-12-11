@@ -18,7 +18,12 @@ enum TuningId { chromatic, guitarStandard, guitarDropD, guitarDropC, bassStandar
 
 /// Built-in tuning: a name plus the open strings it contains.
 final class TuningPreset {
-  const new({required this.id, required this.title, required this.instrument, required this.openStrings});
+  const new({
+    required this.id,
+    required this.title,
+    required this.instrument,
+    required this.openStrings,
+  });
 
   final TuningId id;
 

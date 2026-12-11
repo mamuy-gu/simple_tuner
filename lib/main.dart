@@ -18,7 +18,10 @@ class MyApp extends StatelessWidget {
 }
 
 class MyHomePage extends StatefulWidget {
-  const new({super.key, required this.title});
+  const new({
+    super.key,
+    required this.title,
+  });
 
   final String title;
 

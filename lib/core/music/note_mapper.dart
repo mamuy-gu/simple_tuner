@@ -36,7 +36,12 @@ String russianOctaveName(int octave) => switch (octave) {
 
 /// Snapshot of a measured frequency rounded to the nearest note.
 final class PitchReading extends Equatable {
-  const new({required this.frequency, required this.midiNote, required this.cents, required this.targetFrequency});
+  const new({
+    required this.frequency,
+    required this.midiNote,
+    required this.cents,
+    required this.targetFrequency,
+  });
 
   /// Measured frequency in Hz.
   final double frequency;

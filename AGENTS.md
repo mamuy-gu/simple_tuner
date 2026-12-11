@@ -66,6 +66,11 @@ Line width is 120 characters, set by `formatter.page_width` in
 120-column lint (`lines_longer_than_80_chars` is hardcoded to 80), so formatting
 is the enforcement point and that lint stays disabled.
 
+`formatter.trailing_commas` is `preserve`: a trailing comma in a parameter or
+argument list keeps it one item per line. Add trailing commas to multi-parameter
+constructors and methods so their signatures stay vertical instead of stretching
+across the width.
+
 ## MCP servers
 
 - `dart` — Dart and Flutter MCP server (`dart mcp-server`): analysis, runtime
