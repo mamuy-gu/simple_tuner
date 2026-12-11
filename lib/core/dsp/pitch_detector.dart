@@ -44,9 +44,7 @@ final class PitchDetector {
   ///
   /// Returns `null` when the buffer is too short, too quiet or has no period
   /// that passes [yinThreshold].
-  PitchDetection? detect(
-    Float32List samples,
-  ) {
+  PitchDetection? detect(Float32List samples) {
     if (samples.length < minimumSamples) {
       return null;
     }
@@ -139,9 +137,7 @@ final class PitchDetector {
     return tau + (after - before) / denominator;
   }
 
-  static Float64List _removeDc(
-    Float32List samples,
-  ) {
+  static Float64List _removeDc(Float32List samples) {
     var sum = 0.0;
     for (final sample in samples) {
       sum += sample;
@@ -155,9 +151,7 @@ final class PitchDetector {
     return centered;
   }
 
-  static double _rms(
-    Float64List samples,
-  ) {
+  static double _rms(Float64List samples) {
     var sum = 0.0;
     for (final sample in samples) {
       sum += sample * sample;

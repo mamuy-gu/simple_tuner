@@ -10,9 +10,7 @@ abstract interface class PitchAnalyzer {
   Future<void> start();
 
   /// Queues a frame for analysis.
-  void add(
-    AudioFrame frame,
-  );
+  void add(AudioFrame frame);
 
   /// Stops the worker and closes [readings].
   Future<void> dispose();

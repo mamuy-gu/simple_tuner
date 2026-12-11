@@ -5,14 +5,10 @@ import 'dart:typed_data';
 import 'frame_processor_base.dart';
 import 'pcm16_frame_assembler.dart';
 
-FrameProcessor createFrameProcessor({
-  int frameSize = 4096,
-}) => _IsolateFrameProcessor(frameSize);
+FrameProcessor createFrameProcessor({int frameSize = 4096}) => _IsolateFrameProcessor(frameSize);
 
 final class _IsolateFrameProcessor implements FrameProcessor {
-  new(
-    this._frameSize,
-  );
+  new(this._frameSize);
 
   final int _frameSize;
   final _frames = StreamController<Float32List>();
@@ -38,9 +34,7 @@ final class _IsolateFrameProcessor implements FrameProcessor {
   }
 
   @override
-  void add(
-    Uint8List bytes,
-  ) {
+  void add(Uint8List bytes) {
     _sendPort?.send(bytes);
   }
 
@@ -53,9 +47,7 @@ final class _IsolateFrameProcessor implements FrameProcessor {
     await _frames.close();
   }
 
-  void _onMessage(
-    Object? message,
-  ) {
+  void _onMessage(Object? message) {
     if (message is SendPort) {
       _ready.complete(message);
     } else if (message is Float32List) {
@@ -66,9 +58,7 @@ final class _IsolateFrameProcessor implements FrameProcessor {
   }
 }
 
-void _processFrames(
-  SendPort output,
-) {
+void _processFrames(SendPort output) {
   final input = ReceivePort();
   output.send(input.sendPort);
 

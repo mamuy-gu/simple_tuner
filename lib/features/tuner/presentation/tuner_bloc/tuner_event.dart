@@ -23,9 +23,7 @@ final class TunerStopped extends TunerEvent {
 
 /// Selects a built-in tuning.
 final class TunerPresetSelected extends TunerEvent {
-  const new(
-    this.presetId,
-  );
+  const new(this.presetId);
 
   /// Tuning to activate.
   final TuningId presetId;
@@ -36,9 +34,7 @@ final class TunerPresetSelected extends TunerEvent {
 
 /// Selects a string manually, or `null` for automatic matching.
 final class TunerStringSelected extends TunerEvent {
-  const new(
-    this.index,
-  );
+  const new(this.index);
 
   /// Open string index inside the current preset, `null` means automatic.
   final int? index;
@@ -49,9 +45,7 @@ final class TunerStringSelected extends TunerEvent {
 
 /// Delivers the latest reading from the pitch analyzer.
 final class TunerPitchUpdated extends TunerEvent {
-  const new(
-    this.reading,
-  );
+  const new(this.reading);
 
   /// Latest note, or `null` when the input has no stable pitch.
   final PitchReading? reading;

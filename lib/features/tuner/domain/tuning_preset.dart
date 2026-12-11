@@ -7,9 +7,7 @@ enum Instrument {
   bass('Бас-гитара'),
   ukulele('Укулеле');
 
-  new(
-    this.label,
-  );
+  new(this.label);
 
   /// Russian label for the UI.
   final String label;
@@ -83,9 +81,7 @@ const List<TuningPreset> kTuningPresets = [
 ];
 
 /// Presets of [instrument] in picker order.
-List<TuningPreset> presetsFor(
-  Instrument instrument,
-) => [
+List<TuningPreset> presetsFor(Instrument instrument) => [
   for (final preset in kTuningPresets)
     if (preset.instrument == instrument) preset,
 ];

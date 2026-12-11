@@ -15,9 +15,7 @@ final _guitar = kTuningPresets.firstWhere(
   (preset) => preset.id == TuningId.guitarStandard,
 );
 
-PitchReading _reading(
-  double hz,
-) => NoteMapper.fromFrequency(hz)!;
+PitchReading _reading(double hz) => NoteMapper.fromFrequency(hz)!;
 
 double _shifted(
   double hz,
@@ -395,9 +393,7 @@ final class _FakePitchAnalyzer implements PitchAnalyzer {
   }
 
   @override
-  void add(
-    AudioFrame frame,
-  ) {}
+  void add(AudioFrame frame) {}
 
   @override
   Future<void> dispose() async {
@@ -405,7 +401,5 @@ final class _FakePitchAnalyzer implements PitchAnalyzer {
     await _readings.close();
   }
 
-  void fail(
-    Object error,
-  ) => _readings.addError(error);
+  void fail(Object error) => _readings.addError(error);
 }

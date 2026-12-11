@@ -9,9 +9,7 @@ abstract interface class FrameProcessor {
   Future<void> start();
 
   /// Feeds little-endian PCM16 bytes.
-  void add(
-    Uint8List bytes,
-  );
+  void add(Uint8List bytes);
 
   /// Stops the worker and closes [frames].
   Future<void> dispose();

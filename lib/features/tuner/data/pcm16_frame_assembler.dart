@@ -5,9 +5,7 @@ import 'dart:typed_data';
 /// Chunks may split a sample across their boundary; the assembler keeps the
 /// pending byte until the next chunk arrives.
 final class Pcm16FrameAssembler {
-  new({
-    this.frameSize = 4096,
-  }) : assert(frameSize > 0, 'frameSize must be positive') {
+  new({this.frameSize = 4096}) : assert(frameSize > 0, 'frameSize must be positive') {
     _frame = Float32List(frameSize);
   }
 
@@ -19,9 +17,7 @@ final class Pcm16FrameAssembler {
   int? _pendingLowByte;
 
   /// Adds [bytes] and returns every frame completed by this chunk.
-  List<Float32List> add(
-    Uint8List bytes,
-  ) {
+  List<Float32List> add(Uint8List bytes) {
     final frames = <Float32List>[];
     var index = 0;
 

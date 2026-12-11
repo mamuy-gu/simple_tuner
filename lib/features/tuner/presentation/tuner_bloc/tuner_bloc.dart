@@ -351,9 +351,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
 }
 
 final class _TunerFailed extends TunerEvent {
-  const new(
-    this.message,
-  );
+  const new(this.message);
 
   final String message;
 
