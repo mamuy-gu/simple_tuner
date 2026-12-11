@@ -71,8 +71,8 @@ void main() {
     test('rejects zero, negative and non finite input', () {
       expect(NoteMapper.fromFrequency(0), isNull);
       expect(NoteMapper.fromFrequency(-110), isNull);
-      expect(NoteMapper.fromFrequency(double.nan), isNull);
-      expect(NoteMapper.fromFrequency(double.infinity), isNull);
+      expect(NoteMapper.fromFrequency(.nan), isNull);
+      expect(NoteMapper.fromFrequency(.infinity), isNull);
     });
 
     test('maps standard guitar open strings', () {

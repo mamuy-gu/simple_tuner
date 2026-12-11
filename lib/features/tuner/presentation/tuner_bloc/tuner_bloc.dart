@@ -57,12 +57,12 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
 
     try {
       final permission = await _audio.requestPermission();
-      if (permission != MicrophonePermission.granted) {
+      if (permission != .granted) {
         emit(
           TunerPermissionDenied(
             preset: preset,
             selectedStringIndex: selectedStringIndex,
-            permanentlyDenied: permission == MicrophonePermission.permanentlyDenied,
+            permanentlyDenied: permission == .permanentlyDenied,
           ),
         );
         return;

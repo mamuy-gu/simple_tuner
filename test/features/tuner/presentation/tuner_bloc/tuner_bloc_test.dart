@@ -12,7 +12,7 @@ import 'package:simple_tuner/features/tuner/presentation/tuner_bloc/tuner_event.
 import 'package:simple_tuner/features/tuner/presentation/tuner_bloc/tuner_state.dart';
 
 final _guitar = kTuningPresets.firstWhere(
-  (preset) => preset.id == TuningId.guitarStandard,
+  (preset) => preset.id == .guitarStandard,
 );
 
 PitchReading _reading(double hz) => NoteMapper.fromFrequency(hz)!;
@@ -57,7 +57,7 @@ void main() {
     blocTest<TunerBloc, TunerState>(
       'emits permission denied',
       build: () {
-        audio.permission = MicrophonePermission.denied;
+        audio.permission = .denied;
         return TunerBloc(audio: audio, analyzer: analyzer);
       },
       act: (bloc) => bloc.add(const TunerStarted()),
@@ -81,7 +81,7 @@ void main() {
     blocTest<TunerBloc, TunerState>(
       'marks permanently denied permission',
       build: () {
-        audio.permission = MicrophonePermission.permanentlyDenied;
+        audio.permission = .permanentlyDenied;
         return TunerBloc(audio: audio, analyzer: analyzer);
       },
       act: (bloc) => bloc.add(const TunerStarted()),
@@ -102,7 +102,7 @@ void main() {
     blocTest<TunerBloc, TunerState>(
       'maps a start exception to an error state',
       build: () {
-        audio.startError = const AudioInputException('boom');
+        audio.startError = const .new('boom');
         return TunerBloc(audio: audio, analyzer: analyzer);
       },
       act: (bloc) => bloc.add(const TunerStarted()),
@@ -123,7 +123,7 @@ void main() {
     blocTest<TunerBloc, TunerState>(
       'maps a permission exception to permission denied',
       build: () {
-        audio.startError = const AudioInputException(
+        audio.startError = const .new(
           'denied',
           permissionDenied: true,
           permanentlyDenied: true,
@@ -178,7 +178,7 @@ void main() {
     blocTest<TunerBloc, TunerState>(
       'selects a preset before listening',
       build: () => TunerBloc(audio: audio, analyzer: analyzer),
-      act: (bloc) => bloc.add(const TunerPresetSelected(TuningId.guitarStandard)),
+      act: (bloc) => bloc.add(const TunerPresetSelected(.guitarStandard)),
       expect: () => [
         isA<TunerInitial>().having(
           (state) => state.preset.id,
@@ -192,7 +192,7 @@ void main() {
       'keeps listening when the preset changes',
       seed: () => TunerListening(preset: kTuningPresets.first),
       build: () => TunerBloc(audio: audio, analyzer: analyzer),
-      act: (bloc) => bloc.add(const TunerPresetSelected(TuningId.guitarStandard)),
+      act: (bloc) => bloc.add(const TunerPresetSelected(.guitarStandard)),
       expect: () => [
         isA<TunerListening>().having(
           (state) => state.preset.id,
@@ -343,7 +343,7 @@ void main() {
 }
 
 final class _FakeAudioSource implements TunerAudioSource {
-  MicrophonePermission permission = MicrophonePermission.granted;
+  MicrophonePermission permission = .granted;
   AudioInputException? startError;
   bool started = false;
   int startCalls = 0;

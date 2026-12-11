@@ -6,7 +6,7 @@ import 'dart:typed_data';
 /// pending byte until the next chunk arrives.
 final class Pcm16FrameAssembler {
   new({this.frameSize = 4096}) : assert(frameSize > 0, 'frameSize must be positive') {
-    _frame = Float32List(frameSize);
+    _frame = .new(frameSize);
   }
 
   /// Number of samples in each emitted frame.
@@ -40,7 +40,7 @@ final class Pcm16FrameAssembler {
 
   /// Drops partial state before a new recording session.
   void reset() {
-    _frame = Float32List(frameSize);
+    _frame = .new(frameSize);
     _offset = 0;
     _pendingLowByte = null;
   }
@@ -52,7 +52,7 @@ final class Pcm16FrameAssembler {
     _frame[_offset++] = sample;
     if (_offset == frameSize) {
       frames.add(_frame);
-      _frame = Float32List(frameSize);
+      _frame = .new(frameSize);
       _offset = 0;
     }
   }

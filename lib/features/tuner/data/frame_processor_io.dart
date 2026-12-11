@@ -22,7 +22,7 @@ final class _IsolateFrameProcessor implements FrameProcessor {
 
   @override
   Future<void> start() async {
-    _isolate = await Isolate.spawn(
+    _isolate = await .spawn(
       _processFrames,
       _responses.sendPort,
       onError: _responses.sendPort,
@@ -65,7 +65,7 @@ void _processFrames(SendPort output) {
   var assembler = Pcm16FrameAssembler();
   input.listen((message) {
     if (message is int) {
-      assembler = Pcm16FrameAssembler(frameSize: message);
+      assembler = .new(frameSize: message);
     } else if (message is Uint8List) {
       for (final frame in assembler.add(message)) {
         output.send(frame);

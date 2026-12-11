@@ -44,12 +44,12 @@ class _TunerScreenState extends State<TunerScreen> {
             final preset = state.preset;
             return SafeArea(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: const .fromLTRB(16, 8, 16, 24),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
+                    constraints: const .new(maxWidth: 560),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      crossAxisAlignment: .stretch,
                       children: [
                         _InstrumentPicker(preset: preset),
                         const SizedBox(height: 12),
@@ -115,12 +115,12 @@ class _InstrumentPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final bloc = context.read<TunerBloc>();
     return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+      scrollDirection: .horizontal,
       child: SegmentedButton<Instrument>(
         showSelectedIcon: false,
         segments: [
           for (final instrument in Instrument.values)
-            ButtonSegment<Instrument>(
+            .new(
               value: instrument,
               label: Text(instrument.label),
             ),
@@ -220,9 +220,9 @@ class _ReadoutCard extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const .all(24),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 176),
+          constraints: const .new(minHeight: 176),
           child: switch (current) {
             TunerInitial(isStarting: true) => const _StatusMessage(
               icon: Icons.hourglass_top,
@@ -285,13 +285,13 @@ class _StatusMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: .start,
       children: [
         Icon(icon, color: theme.colorScheme.onSurfaceVariant),
         const SizedBox(width: 16),
         Expanded(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               Text(title, style: theme.textTheme.titleLarge),
               const SizedBox(height: 6),
@@ -341,21 +341,21 @@ class _NoteReadout extends StatelessWidget {
     final centsText = '${cents >= 0 ? '+' : '−'}${cents.abs().toStringAsFixed(1)} ¢';
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: .start,
       children: [
         Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: .end,
           children: [
             Text(
               reading.spn,
               style: theme.textTheme.displayMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: .w700,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const .only(bottom: 8),
                 child: Text(
                   reading.russianOctave,
                   style: theme.textTheme.titleMedium?.copyWith(
@@ -370,7 +370,7 @@ class _NoteReadout extends StatelessWidget {
         Wrap(
           spacing: 16,
           runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
+          crossAxisAlignment: .center,
           children: [
             Text(
               '${reading.frequency.toStringAsFixed(1)} Гц',
@@ -380,12 +380,12 @@ class _NoteReadout extends StatelessWidget {
               centsText,
               style: theme.textTheme.titleMedium?.copyWith(
                 color: statusColor,
-                fontWeight: FontWeight.w700,
+                fontWeight: .w700,
               ),
             ),
             if (isInTune)
               Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: .min,
                 children: [
                   Icon(Icons.check_circle, size: 18, color: statusColor),
                   const SizedBox(width: 4),
@@ -456,10 +456,10 @@ class _HelpSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+      padding: const .fromLTRB(24, 0, 24, 32),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: .min,
+        crossAxisAlignment: .start,
         children: [
           Text('Как настроить', style: theme.textTheme.titleLarge),
           const SizedBox(height: 12),

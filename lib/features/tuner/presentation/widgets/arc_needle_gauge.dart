@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-const Color _inTuneColor = Color(0xFF4ADE80);
-const Color _nearColor = Color(0xFFFBBF24);
-const Color _farColor = Color(0xFFF87171);
+const Color _inTuneColor = .new(0xFF4ADE80);
+const Color _nearColor = .new(0xFFFBBF24);
+const Color _farColor = .new(0xFFF87171);
 
 /// Color of the needle and the readout for the current deviation.
 Color gaugeStatusColor({
@@ -50,7 +50,7 @@ class ArcNeedleGauge extends StatelessWidget {
       height: 230,
       child: LayoutBuilder(
         builder: (context, constraints) => CustomPaint(
-          size: Size(constraints.maxWidth, constraints.maxHeight),
+          size: .new(constraints.maxWidth, constraints.maxHeight),
           painter: _ArcNeedleGaugePainter(
             cents: cents ?? 0,
             isInTune: isInTune,
@@ -85,18 +85,18 @@ final class _ArcNeedleGaugePainter extends CustomPainter {
     final rect = Rect.fromCircle(center: center, radius: radius);
 
     final trackPaint = Paint()
-      ..style = PaintingStyle.stroke
+      ..style = .stroke
       ..strokeWidth = 14
-      ..strokeCap = StrokeCap.round
+      ..strokeCap = .round
       ..color = colorScheme.onSurface.withValues(alpha: 0.08);
     canvas.drawArc(rect, startAngle, sweepAngle, false, trackPaint);
 
     const centerAngle = startAngle + sweepAngle / 2;
     const inTuneSweep = sweepAngle * (6 / 100);
     final inTunePaint = Paint()
-      ..style = PaintingStyle.stroke
+      ..style = .stroke
       ..strokeWidth = 14
-      ..strokeCap = StrokeCap.round
+      ..strokeCap = .round
       ..color = _inTuneColor;
     canvas.drawArc(
       rect,
@@ -143,10 +143,10 @@ final class _ArcNeedleGaugePainter extends CustomPainter {
     final needlePaint = Paint()
       ..color = needleColor
       ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
+      ..strokeCap = .round;
     canvas
       ..drawLine(center, needleEnd, needlePaint)
-      ..drawCircle(center, 7, Paint()..color = needleColor);
+      ..drawCircle(center, 7, .new()..color = needleColor);
   }
 
   void _paintLabel(
@@ -158,17 +158,17 @@ final class _ArcNeedleGaugePainter extends CustomPainter {
     final painter = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(
+        style: .new(
           color: color,
           fontSize: 11,
-          fontWeight: FontWeight.w600,
+          fontWeight: .w600,
         ),
       ),
-      textDirection: TextDirection.ltr,
+      textDirection: .ltr,
     )..layout();
     painter.paint(
       canvas,
-      offset - Offset(painter.width / 2, painter.height / 2),
+      offset - .new(painter.width / 2, painter.height / 2),
     );
   }
 

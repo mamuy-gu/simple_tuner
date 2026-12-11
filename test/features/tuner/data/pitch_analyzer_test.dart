@@ -20,7 +20,7 @@ void main() {
     await analyzer.start();
 
     final readingFuture = analyzer.readings.first.timeout(
-      const Duration(seconds: 5),
+      const .new(seconds: 5),
     );
     analyzer.add((samples: _sine(110), sampleRate: 44100));
 

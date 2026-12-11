@@ -20,7 +20,7 @@ final class _IsolatePitchAnalyzer implements PitchAnalyzer {
 
   @override
   Future<void> start() async {
-    _isolate = await Isolate.spawn(
+    _isolate = await .spawn(
       _analyze,
       _responses.sendPort,
       onError: _responses.sendPort,
@@ -67,7 +67,7 @@ void _analyze(SendPort output) {
     if (message is AudioFrame) {
       if (detector == null || sampleRate != message.sampleRate) {
         sampleRate = message.sampleRate;
-        detector = PitchDetector(sampleRate: sampleRate.toDouble());
+        detector = .new(sampleRate: sampleRate.toDouble());
       }
 
       final detection = detector!.detect(message.samples);

@@ -55,7 +55,7 @@ final class AudioInputService implements TunerAudioSource {
     AudioRecorder? recorder,
     this._frameSize = 4096,
     this._requestedSampleRate = 44100,
-  }) : _recorder = recorder ?? AudioRecorder(),
+  }) : _recorder = recorder ?? .new(),
        _sampleRate = _requestedSampleRate;
 
   final AudioRecorder _recorder;
@@ -135,7 +135,7 @@ final class AudioInputService implements TunerAudioSource {
       });
 
       final stream = await _recorder.startStream(
-        RecordConfig(
+        .new(
           encoder: .pcm16bits,
           sampleRate: _requestedSampleRate,
           numChannels: 1,

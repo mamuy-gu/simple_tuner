@@ -16,7 +16,7 @@ final class _InlinePitchAnalyzer implements PitchAnalyzer {
   Stream<PitchReading?> get readings => _readings.stream;
 
   @override
-  Future<void> start() => Future<void>.value();
+  Future<void> start() => .value();
 
   @override
   void add(AudioFrame frame) {
@@ -25,7 +25,7 @@ final class _InlinePitchAnalyzer implements PitchAnalyzer {
     }
     if (_detector == null || _sampleRate != frame.sampleRate) {
       _sampleRate = frame.sampleRate;
-      _detector = PitchDetector(sampleRate: frame.sampleRate.toDouble());
+      _detector = .new(sampleRate: frame.sampleRate.toDouble());
     }
 
     final detection = _detector!.detect(frame.samples);

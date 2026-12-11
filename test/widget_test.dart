@@ -57,7 +57,7 @@ void main() {
     );
 
     final guitar = kTuningPresets.firstWhere(
-      (preset) => preset.id == TuningId.guitarStandard,
+      (preset) => preset.id == .guitarStandard,
     );
     final reading = NoteMapper.fromFrequency(82.40689)!;
     bloc.emit(
@@ -87,7 +87,7 @@ final class _FakeAudioSource implements TunerAudioSource {
   Stream<AudioFrame> get frames => _frames.stream;
 
   @override
-  Future<MicrophonePermission> requestPermission() async => MicrophonePermission.granted;
+  Future<MicrophonePermission> requestPermission() async => .granted;
 
   @override
   Future<void> start() async {}

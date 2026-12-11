@@ -10,7 +10,7 @@ metadata:
 
 # simple_tuner conventions
 
-Pair with `effective-dart`, `dart-modern-features`,
+Pair with `effective-dart`, `dart-modern-features`, `dart-dot-shorthands`,
 `flutter-bloc-conventions` and `material-3`.
 
 ## Formatting
@@ -26,9 +26,8 @@ Pair with `effective-dart`, `dart-modern-features`,
   `var _counter = 0;`, `final _responses = ReceivePort();`,
   `const _detector = PitchDetector();`. Keep explicit types for fields without
   initializers and for public API.
-- Use dot shorthands when the context type is known: `id: .chromatic`,
-  `presetsFor(.guitar)`, `colorScheme: .fromSeed(...)`. Skip them when the
-  member belongs to another type (`Icons.add`) or there is no context.
+- Use dot shorthands per the `dart-dot-shorthands` skill; apply them everywhere
+  the compiler and linter accept.
 
 ## Lints
 

@@ -95,7 +95,7 @@ abstract final class NoteMapper {
     }
 
     final target = targetHz(midiNote);
-    return PitchReading(
+    return .new(
       frequency: hz,
       midiNote: midiNote,
       cents: _roundCents(centsOffset(hz, midiNote)),
