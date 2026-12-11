@@ -27,11 +27,12 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     on<_TunerFailed>(_onFailed);
   }
 
+  final TunerAudioSource _audio;
+  final PitchAnalyzer Function() _createAnalyzer;
+
   /// Exponential moving average factor for the cents value.
   static const _centsSmoothingFactor = 0.25;
 
-  final TunerAudioSource _audio;
-  final PitchAnalyzer Function() _createAnalyzer;
   PitchAnalyzer? _analyzer;
   StreamSubscription<AudioFrame>? _frameSubscription;
   StreamSubscription<PitchReading?>? _readingSubscription;

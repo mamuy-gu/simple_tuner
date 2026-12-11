@@ -77,6 +77,8 @@ void main() {
     expect(find.text('Большая октава'), findsOneWidget);
     expect(find.text('82.4 Гц'), findsOneWidget);
     expect(find.text('+10.0 ¢'), findsOneWidget);
+    expect(find.text('Остановить'), findsOneWidget);
+    expect(find.text('Начать'), findsNothing);
   });
 }
 

@@ -13,63 +13,99 @@ import 'tuner_bloc/tuner_event.dart';
 import 'tuner_bloc/tuner_state.dart';
 import 'widgets/arc_needle_gauge.dart';
 
+bool _isInTune(TunerState state) => state is TunerListening && state.isInTune;
+
 /// Single-screen tuner UI.
-class TunerScreen extends StatefulWidget {
+class TunerScreen extends StatelessWidget {
   const new({super.key});
-
-  @override
-  State<TunerScreen> createState() => _TunerScreenState();
-}
-
-class _TunerScreenState extends State<TunerScreen> {
-  var _wasInTune = false;
-
-  void _onStateChanged(
-    BuildContext context,
-    TunerState state,
-  ) {
-    final isInTune = state is TunerListening && state.isInTune;
-    if (isInTune && !_wasInTune) {
-      unawaited(HapticFeedback.lightImpact());
-    }
-    _wasInTune = isInTune;
-  }
 
   @override
   Widget build(BuildContext context) {
     return BlocListener<TunerBloc, TunerState>(
-      listener: _onStateChanged,
+      listenWhen: (previous, current) => _isInTune(current) && !_isInTune(previous),
+      listener: (context, state) => unawaited(HapticFeedback.lightImpact()),
       child: Scaffold(
-        body: BlocBuilder<TunerBloc, TunerState>(
-          builder: (context, state) => SafeArea(
-              child: SingleChildScrollView(
-                padding: const .all(16.0),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
-                    child: Column(
-                      spacing: 12.0,
-                      crossAxisAlignment: .stretch,
-                      children: [
-                        _InstrumentPicker(preset: state.preset),
-                        _TuningPicker(preset: state.preset),
-                        if (state.preset.openStrings.isNotEmpty) _StringPicker(state: state),
-                        _Gauge(state: state),
-                        _ReadoutCard(state: state),
-                        _ActionButton(state: state),
-                        if (state is TunerPermissionDenied && !kIsWeb) ...[
-                          OutlinedButton.icon(
-                            onPressed: () => unawaited(openAppSettings()),
-                            icon: const Icon(Icons.settings_outlined),
-                            label: const Text('Открыть настройки'),
-                          ),
-                        ],
-                      ],
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const .all(16.0),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Column(
+                  spacing: 12.0,
+                  crossAxisAlignment: .stretch,
+                  children: [
+                    BlocSelector<TunerBloc, TunerState, Instrument>(
+                      selector: (state) => state.preset.instrument,
+                      builder: (context, instrument) => _InstrumentPicker(instrument: instrument),
                     ),
-                  ),
+                    BlocSelector<TunerBloc, TunerState, ({Instrument instrument, TuningId presetId})>(
+                      selector: (state) => (instrument: state.preset.instrument, presetId: state.preset.id),
+                      builder: (context, selection) => _TuningPicker(
+                        instrument: selection.instrument,
+                        presetId: selection.presetId,
+                      ),
+                    ),
+                    BlocSelector<TunerBloc, TunerState, ({TuningId presetId, int? selectedStringIndex})>(
+                      selector: (state) => (presetId: state.preset.id, selectedStringIndex: state.selectedStringIndex),
+                      builder: (context, selection) {
+                        final preset = kTuningPresets.firstWhere(
+                          (candidate) => candidate.id == selection.presetId,
+                        );
+                        if (preset.openStrings.isEmpty) {
+                          return const SizedBox.shrink();
+                        }
+                        return _StringPicker(
+                          preset: preset,
+                          selectedStringIndex: selection.selectedStringIndex,
+                        );
+                      },
+                    ),
+                    BlocSelector<TunerBloc, TunerState, ({double? cents, bool isInTune, bool hasSignal})>(
+                      selector: (state) {
+                        final listening = state is TunerListening ? state : null;
+                        final cents = listening?.smoothedCents;
+                        return (
+                          cents: cents,
+                          isInTune: listening?.isInTune ?? false,
+                          hasSignal: cents != null,
+                        );
+                      },
+                      builder: (context, data) => _Gauge(
+                        cents: data.cents,
+                        isInTune: data.isInTune,
+                        hasSignal: data.hasSignal,
+                      ),
+                    ),
+                    BlocBuilder<TunerBloc, TunerState>(
+                      builder: (context, state) => _ReadoutCard(state: state),
+                    ),
+                    BlocSelector<TunerBloc, TunerState, _ActionKind>(
+                      selector: (state) => switch (state) {
+                        TunerListening() => .stop,
+                        TunerInitial(isStarting: true) => .starting,
+                        TunerPermissionDenied() => .retry,
+                        TunerError() => .retry,
+                        TunerInitial() => .start,
+                      },
+                      builder: (context, kind) => _ActionButton(kind: kind),
+                    ),
+                    if (!kIsWeb)
+                      BlocSelector<TunerBloc, TunerState, bool>(
+                        selector: (state) => state is TunerPermissionDenied,
+                        builder: (context, isDenied) => isDenied
+                            ? OutlinedButton.icon(
+                                onPressed: () => unawaited(openAppSettings()),
+                                icon: const Icon(Icons.settings_outlined),
+                                label: const Text('Открыть настройки'),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                  ],
                 ),
               ),
             ),
+          ),
         ),
       ),
     );
@@ -77,29 +113,27 @@ class _TunerScreenState extends State<TunerScreen> {
 }
 
 class _InstrumentPicker extends StatelessWidget {
-  const new({required this.preset});
+  const new({required this.instrument});
 
-  final TuningPreset preset;
+  final Instrument instrument;
 
   @override
   Widget build(BuildContext context) {
-    final bloc = context.read<TunerBloc>();
     return SingleChildScrollView(
       scrollDirection: .horizontal,
       child: SegmentedButton<Instrument>(
         showSelectedIcon: false,
         segments: [
-          for (final instrument in Instrument.values)
+          for (final value in Instrument.values)
             ButtonSegment<Instrument>(
-              value: instrument,
-              label: Text(instrument.label),
+              value: value,
+              label: Text(value.label),
             ),
         ],
-        selected: {preset.instrument},
+        selected: {instrument},
         onSelectionChanged: (selection) {
-          final instrument = selection.first;
-          final next = presetsFor(instrument).first;
-          bloc.add(TunerPresetSelected(next.id));
+          final next = presetsFor(selection.first).first;
+          context.read<TunerBloc>().add(TunerPresetSelected(next.id));
         },
       ),
     );
@@ -107,22 +141,22 @@ class _InstrumentPicker extends StatelessWidget {
 }
 
 class _TuningPicker extends StatelessWidget {
-  const new({required this.preset});
+  const new({required this.instrument, required this.presetId});
 
-  final TuningPreset preset;
+  final Instrument instrument;
+  final TuningId presetId;
 
   @override
   Widget build(BuildContext context) {
-    final bloc = context.read<TunerBloc>();
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
-        for (final candidate in presetsFor(preset.instrument))
+        for (final candidate in presetsFor(instrument))
           FilterChip(
             label: Text(candidate.title),
-            selected: candidate.id == preset.id,
-            onSelected: (_) => bloc.add(TunerPresetSelected(candidate.id)),
+            selected: candidate.id == presetId,
+            onSelected: (_) => context.read<TunerBloc>().add(TunerPresetSelected(candidate.id)),
           ),
       ],
     );
@@ -130,28 +164,28 @@ class _TuningPicker extends StatelessWidget {
 }
 
 class _StringPicker extends StatelessWidget {
-  const new({required this.state});
+  const new({required this.preset, required this.selectedStringIndex});
 
-  final TunerState state;
+  final TuningPreset preset;
+  final int? selectedStringIndex;
 
   @override
   Widget build(BuildContext context) {
-    final bloc = context.read<TunerBloc>();
-    final labels = state.preset.stringLabels;
+    final labels = preset.stringLabels;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
         FilterChip(
           label: const Text('Авто'),
-          selected: state.selectedStringIndex == null,
-          onSelected: (_) => bloc.add(const TunerStringSelected(null)),
+          selected: selectedStringIndex == null,
+          onSelected: (_) => context.read<TunerBloc>().add(const TunerStringSelected(null)),
         ),
         for (var i = 0; i < labels.length; i++)
           FilterChip(
             label: Text(labels[i]),
-            selected: state.selectedStringIndex == i,
-            onSelected: (_) => bloc.add(TunerStringSelected(i)),
+            selected: selectedStringIndex == i,
+            onSelected: (_) => context.read<TunerBloc>().add(TunerStringSelected(i)),
           ),
       ],
     );
@@ -159,19 +193,18 @@ class _StringPicker extends StatelessWidget {
 }
 
 class _Gauge extends StatelessWidget {
-  const new({required this.state});
+  const new({required this.cents, required this.isInTune, required this.hasSignal});
 
-  final TunerState state;
+  final double? cents;
+  final bool isInTune;
+  final bool hasSignal;
 
   @override
   Widget build(BuildContext context) {
-    final current = state;
-    final listening = current is TunerListening ? current : null;
-    final cents = listening?.smoothedCents;
     return ArcNeedleGauge(
       cents: cents,
-      isInTune: listening?.isInTune ?? false,
-      hasSignal: cents != null,
+      isInTune: isInTune,
+      hasSignal: hasSignal,
     );
   }
 }
@@ -381,23 +414,19 @@ class _NoteReadout extends StatelessWidget {
 }
 
 class _ActionButton extends StatelessWidget {
-  const new({required this.state});
+  const new({required this.kind});
 
-  final TunerState state;
+  final _ActionKind kind;
 
   @override
   Widget build(BuildContext context) {
-    final bloc = context.read<TunerBloc>();
-    final current = state;
-    if (current is TunerListening) {
-      return FilledButton.icon(
-        onPressed: () => bloc.add(const TunerStopped()),
+    return switch (kind) {
+      _ActionKind.stop => FilledButton.icon(
+        onPressed: () => context.read<TunerBloc>().add(const TunerStopped()),
         icon: const Icon(Icons.stop_rounded),
         label: const Text('Остановить'),
-      );
-    }
-    if (current is TunerInitial && current.isStarting) {
-      return FilledButton.icon(
+      ),
+      _ActionKind.starting => FilledButton.icon(
         onPressed: null,
         icon: const SizedBox(
           width: 18,
@@ -405,13 +434,19 @@ class _ActionButton extends StatelessWidget {
           child: CircularProgressIndicator(strokeWidth: 2),
         ),
         label: const Text('Запуск...'),
-      );
-    }
-    final isRetry = current is TunerPermissionDenied || current is TunerError;
-    return FilledButton.icon(
-      onPressed: () => bloc.add(const TunerStarted()),
-      icon: Icon(isRetry ? Icons.refresh : Icons.mic),
-      label: Text(isRetry ? 'Повторить' : 'Начать'),
-    );
+      ),
+      _ActionKind.retry => FilledButton.icon(
+        onPressed: () => context.read<TunerBloc>().add(const TunerStarted()),
+        icon: const Icon(Icons.refresh),
+        label: const Text('Повторить'),
+      ),
+      _ActionKind.start => FilledButton.icon(
+        onPressed: () => context.read<TunerBloc>().add(const TunerStarted()),
+        icon: const Icon(Icons.mic),
+        label: const Text('Начать'),
+      ),
+    };
   }
 }
+
+enum _ActionKind { stop, starting, retry, start }
