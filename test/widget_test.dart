@@ -1,19 +1,119 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'package:simple_tuner/main.dart';
+import 'package:simple_tuner/core/music/note_mapper.dart';
+import 'package:simple_tuner/core/theme/app_theme.dart';
+import 'package:simple_tuner/features/tuner/data/audio_input_service.dart';
+import 'package:simple_tuner/features/tuner/data/pitch_analyzer_base.dart';
+import 'package:simple_tuner/features/tuner/domain/tuning_preset.dart';
+import 'package:simple_tuner/features/tuner/presentation/tuner_bloc/tuner_bloc.dart';
+import 'package:simple_tuner/features/tuner/presentation/tuner_bloc/tuner_state.dart';
+import 'package:simple_tuner/features/tuner/presentation/tuner_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (tester) async {
-    await tester.pumpWidget(const MyApp());
+  testWidgets('renders the idle tuner screen', (tester) async {
+    final audio = _FakeAudioSource();
+    final analyzer = _FakePitchAnalyzer();
+    final bloc = TunerBloc(audio: audio, analyzer: analyzer);
+    addTearDown(() async {
+      await bloc.close();
+      await audio.dispose();
+    });
 
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(
+          theme: buildTunerTheme(),
+          home: const TunerScreen(),
+        ),
+      ),
+    );
 
-    await tester.tap(find.byIcon(Icons.add));
+    expect(find.text('Тюнер'), findsOneWidget);
+    expect(find.text('Начать'), findsOneWidget);
+    expect(find.text('Микрофон выключен'), findsOneWidget);
+  });
+
+  testWidgets('shows the note readout', (tester) async {
+    final audio = _FakeAudioSource();
+    final analyzer = _FakePitchAnalyzer();
+    final bloc = TunerBloc(audio: audio, analyzer: analyzer);
+    addTearDown(() async {
+      await bloc.close();
+      await audio.dispose();
+    });
+
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(
+          theme: buildTunerTheme(),
+          home: const TunerScreen(),
+        ),
+      ),
+    );
+
+    final guitar = kTuningPresets.firstWhere(
+      (preset) => preset.id == TuningId.guitarStandard,
+    );
+    final reading = NoteMapper.fromFrequency(82.40689)!;
+    bloc.emit(
+      TunerListening(
+        preset: guitar,
+        reading: reading,
+        smoothedCents: 10,
+        activeStringIndex: 0,
+      ),
+    );
     await tester.pump();
 
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Card), matching: find.text('E2')),
+      findsOneWidget,
+    );
+    expect(find.text('Большая октава'), findsOneWidget);
+    expect(find.text('82.4 Гц'), findsOneWidget);
+    expect(find.text('+10.0 ¢'), findsOneWidget);
   });
+}
+
+final class _FakeAudioSource implements TunerAudioSource {
+  final _frames = StreamController<AudioFrame>.broadcast();
+
+  @override
+  Stream<AudioFrame> get frames => _frames.stream;
+
+  @override
+  Future<MicrophonePermission> requestPermission() async => MicrophonePermission.granted;
+
+  @override
+  Future<void> start() async {}
+
+  @override
+  Future<void> stop() async {}
+
+  Future<void> dispose() async {
+    await _frames.close();
+  }
+}
+
+final class _FakePitchAnalyzer implements PitchAnalyzer {
+  final _readings = StreamController<PitchReading?>.broadcast();
+
+  @override
+  Stream<PitchReading?> get readings => _readings.stream;
+
+  @override
+  Future<void> start() async {}
+
+  @override
+  void add(AudioFrame frame) {}
+
+  @override
+  Future<void> dispose() async {
+    await _readings.close();
+  }
 }

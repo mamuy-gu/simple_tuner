@@ -1,60 +1,32 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/theme/app_theme.dart';
+import 'features/tuner/data/audio_input_service.dart';
+import 'features/tuner/data/pitch_analyzer.dart';
+import 'features/tuner/presentation/tuner_bloc/tuner_bloc.dart';
+import 'features/tuner/presentation/tuner_screen.dart';
+
 void main() {
-  runApp(const MyApp());
+  runApp(const TunerApp());
 }
 
-class MyApp extends StatelessWidget {
+class TunerApp extends StatelessWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Simple Tuner',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
-      home: const MyHomePage(title: 'Simple Tuner'),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const new({
-    super.key,
-    required this.title,
-  });
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  var _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(backgroundColor: Theme.of(context).colorScheme.inversePrimary, title: Text(widget.title)),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text('$_counter', style: Theme.of(context).textTheme.headlineMedium),
-          ],
-        ),
+    return BlocProvider(
+      create: (_) => TunerBloc(
+        audio: AudioInputService(),
+        analyzer: createPitchAnalyzer(),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+      child: MaterialApp(
+        title: 'Тюнер',
+        debugShowCheckedModeBanner: false,
+        theme: buildTunerTheme(),
+        themeMode: .dark,
+        home: const TunerScreen(),
       ),
     );
   }
