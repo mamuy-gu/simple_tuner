@@ -56,7 +56,7 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script>
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && window.isSecureContext) {
       navigator.serviceWorker.register('service_worker.js').catch(function (error) {
         console.warn('Service worker registration failed:', error);
       });
