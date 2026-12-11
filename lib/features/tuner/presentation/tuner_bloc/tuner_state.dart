@@ -8,6 +8,7 @@ sealed class TunerState extends Equatable {
   const new({
     required this.preset,
     this.selectedStringIndex,
+    this.noiseSuppressionEnabled = false,
   });
 
   /// Active tuning preset.
@@ -16,8 +17,11 @@ sealed class TunerState extends Equatable {
   /// Manual string selection; `null` means automatic matching.
   final int? selectedStringIndex;
 
+  /// Whether platform noise suppression is enabled.
+  final bool noiseSuppressionEnabled;
+
   @override
-  List<Object?> get props => [preset.id, selectedStringIndex];
+  List<Object?> get props => [preset.id, selectedStringIndex, noiseSuppressionEnabled];
 }
 
 /// Initial state before automatic microphone startup completes.
@@ -25,6 +29,7 @@ final class TunerInitial extends TunerState {
   const new({
     required super.preset,
     super.selectedStringIndex,
+    super.noiseSuppressionEnabled,
     this.isStarting = false,
   });
 
@@ -40,6 +45,7 @@ final class TunerPermissionDenied extends TunerState {
   const new({
     required super.preset,
     super.selectedStringIndex,
+    super.noiseSuppressionEnabled,
     this.permanentlyDenied = false,
   });
 
@@ -55,6 +61,7 @@ final class TunerError extends TunerState {
   const new({
     required super.preset,
     super.selectedStringIndex,
+    super.noiseSuppressionEnabled,
     required this.message,
   });
 
@@ -70,6 +77,7 @@ final class TunerListening extends TunerState {
   const new({
     required super.preset,
     super.selectedStringIndex,
+    super.noiseSuppressionEnabled,
     this.reading,
     this.smoothedCents,
     this.activeStringIndex,

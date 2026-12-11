@@ -146,6 +146,75 @@ void main() {
     );
   });
 
+  group('noise suppression', () {
+    blocTest<TunerBloc, TunerState>(
+      'stores the preference before listening',
+      build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
+      act: (bloc) => bloc.add(const TunerNoiseSuppressionToggled(true)),
+      expect: () => [
+        isA<TunerInitial>().having(
+          (state) => state.noiseSuppressionEnabled,
+          'noiseSuppressionEnabled',
+          isTrue,
+        ),
+      ],
+      verify: (_) {
+        expect(audio.noiseSuppressionEnabled, isTrue);
+        expect(audio.noiseSuppressionCalls, 1);
+        expect(audio.startCalls, 0);
+      },
+    );
+
+    blocTest<TunerBloc, TunerState>(
+      'toggles while listening',
+      build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
+      act: (bloc) async {
+        bloc.add(const TunerStarted());
+        await pumpEventQueue();
+        bloc.add(const TunerNoiseSuppressionToggled(true));
+        await pumpEventQueue();
+      },
+      expect: () => [
+        isA<TunerInitial>().having(
+          (state) => state.isStarting,
+          'isStarting',
+          isTrue,
+        ),
+        isA<TunerListening>().having(
+          (state) => state.noiseSuppressionEnabled,
+          'initial noiseSuppressionEnabled',
+          isFalse,
+        ),
+        isA<TunerListening>().having(
+          (state) => state.noiseSuppressionEnabled,
+          'enabled noiseSuppressionEnabled',
+          isTrue,
+        ),
+      ],
+      verify: (_) {
+        expect(audio.noiseSuppressionEnabled, isTrue);
+        expect(audio.noiseSuppressionCalls, 1);
+      },
+    );
+
+    blocTest<TunerBloc, TunerState>(
+      'preserves the preference through preset changes',
+      seed: () => TunerInitial(
+        preset: kTuningPresets.first,
+        noiseSuppressionEnabled: true,
+      ),
+      build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
+      act: (bloc) => bloc.add(const TunerPresetSelected(.guitarStandard)),
+      expect: () => [
+        isA<TunerInitial>().having(
+          (state) => state.noiseSuppressionEnabled,
+          'noiseSuppressionEnabled',
+          isTrue,
+        ),
+      ],
+    );
+  });
+
   test('stops audio and disposes the analyzer when closed', () async {
     final bloc = TunerBloc(audio: audio, createAnalyzer: () => analyzer)..add(const TunerStarted());
     await pumpEventQueue();
@@ -333,6 +402,9 @@ final class _FakeAudioSource implements TunerAudioSource {
   bool started = false;
   int startCalls = 0;
   int stopCalls = 0;
+  int noiseSuppressionCalls = 0;
+  @override
+  bool noiseSuppressionEnabled = false;
 
   final _frames = StreamController<AudioFrame>.broadcast();
 
@@ -350,6 +422,15 @@ final class _FakeAudioSource implements TunerAudioSource {
       throw error;
     }
     started = true;
+  }
+
+  @override
+  Future<void> setNoiseSuppression(bool enabled) async {
+    if (noiseSuppressionEnabled == enabled) {
+      return;
+    }
+    noiseSuppressionEnabled = enabled;
+    noiseSuppressionCalls++;
   }
 
   @override

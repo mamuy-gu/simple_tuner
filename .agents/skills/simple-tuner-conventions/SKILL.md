@@ -36,8 +36,9 @@ lifecycle and tests follow `flutter-bloc-architecture`; widget subscriptions and
 rebuild scope follow `flutter-bloc-ui-performance`.
 
 Events are `Tuner` + past tense: `TunerStarted`, `TunerPresetSelected`,
-`TunerStringSelected`, `TunerPitchUpdated`. The app adds `TunerStarted`
-automatically at startup; listening continues until the BLoC closes.
+`TunerStringSelected`, `TunerNoiseSuppressionToggled`, `TunerPitchUpdated`.
+The app adds `TunerStarted` automatically at startup; listening continues until
+the BLoC closes.
 
 States are sealed and mutually exclusive: `TunerInitial`,
 `TunerPermissionDenied`, `TunerListening`, `TunerError`.

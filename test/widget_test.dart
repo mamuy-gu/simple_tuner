@@ -67,6 +67,35 @@ void main() {
     expect(bloc.state, isA<TunerListening>());
   });
 
+  testWidgets('toggles noise suppression', (tester) async {
+    final audio = _FakeAudioSource();
+    final analyzer = _FakePitchAnalyzer();
+    final bloc = TunerBloc(audio: audio, createAnalyzer: () => analyzer);
+    addTearDown(() async {
+      await bloc.close();
+      await audio.dispose();
+    });
+
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(
+          theme: buildTunerTheme(),
+          home: const TunerScreen(),
+        ),
+      ),
+    );
+
+    expect(find.text('Шумоподавление'), findsOneWidget);
+
+    await tester.tap(find.byType(Switch));
+    await tester.pump();
+
+    expect(bloc.state.noiseSuppressionEnabled, isTrue);
+    expect(audio.noiseSuppressionEnabled, isTrue);
+    expect(audio.noiseSuppressionCalls, 1);
+  });
+
   testWidgets('shows the note readout', (tester) async {
     final audio = _FakeAudioSource();
     final analyzer = _FakePitchAnalyzer();
@@ -114,6 +143,9 @@ void main() {
 final class _FakeAudioSource implements TunerAudioSource {
   final _frames = StreamController<AudioFrame>.broadcast();
   int startCalls = 0;
+  int noiseSuppressionCalls = 0;
+  @override
+  bool noiseSuppressionEnabled = false;
 
   @override
   Stream<AudioFrame> get frames => _frames.stream;
@@ -124,6 +156,15 @@ final class _FakeAudioSource implements TunerAudioSource {
   @override
   Future<void> start() async {
     startCalls++;
+  }
+
+  @override
+  Future<void> setNoiseSuppression(bool enabled) async {
+    if (noiseSuppressionEnabled == enabled) {
+      return;
+    }
+    noiseSuppressionEnabled = enabled;
+    noiseSuppressionCalls++;
   }
 
   @override

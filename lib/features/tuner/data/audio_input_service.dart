@@ -39,8 +39,16 @@ abstract interface class TunerAudioSource {
   /// Requests microphone access.
   Future<MicrophonePermission> requestPermission();
 
+  /// Whether platform noise suppression is enabled.
+  bool get noiseSuppressionEnabled;
+
   /// Starts capture.
   Future<void> start();
+
+  /// Enables or disables platform noise suppression.
+  ///
+  /// Restarts capture when it is already running.
+  Future<void> setNoiseSuppression(bool enabled);
 
   /// Stops capture.
   Future<void> stop();
@@ -64,6 +72,7 @@ final class AudioInputService implements TunerAudioSource {
   final _frames = StreamController<AudioFrame>.broadcast();
 
   int _sampleRate;
+  var _noiseSuppressionEnabled = false;
   FrameProcessor? _processor;
   StreamSubscription<Uint8List>? _subscription;
   StreamSubscription<Float32List>? _processorSubscription;
@@ -78,6 +87,10 @@ final class AudioInputService implements TunerAudioSource {
 
   /// Whether capture is running.
   bool get isRunning => _recorderStarted;
+
+  /// Whether platform noise suppression is enabled.
+  @override
+  bool get noiseSuppressionEnabled => _noiseSuppressionEnabled;
 
   /// Requests microphone access.
   @override
@@ -125,6 +138,30 @@ final class AudioInputService implements TunerAudioSource {
       );
     }
 
+    await _startCapture();
+  }
+
+  /// Enables or disables platform noise suppression.
+  @override
+  Future<void> setNoiseSuppression(bool enabled) async {
+    if (_noiseSuppressionEnabled == enabled) {
+      return;
+    }
+
+    _noiseSuppressionEnabled = enabled;
+    if (!_recorderStarted) {
+      return;
+    }
+
+    await _cleanup();
+    await _startCapture();
+  }
+
+  /// Stops capture and releases the worker.
+  @override
+  Future<void> stop() => _cleanup();
+
+  Future<void> _startCapture() async {
     final processor = createFrameProcessor(frameSize: _frameSize);
     _processor = processor;
     try {
@@ -140,6 +177,7 @@ final class AudioInputService implements TunerAudioSource {
           sampleRate: _requestedSampleRate,
           numChannels: 1,
           streamBufferSize: _frameSize,
+          noiseSuppress: _noiseSuppressionEnabled,
         ),
       );
       _recorderStarted = true;
@@ -153,10 +191,6 @@ final class AudioInputService implements TunerAudioSource {
       throw AudioInputException('Failed to start microphone: $error');
     }
   }
-
-  /// Stops capture and releases the worker.
-  @override
-  Future<void> stop() => _cleanup();
 
   /// Stops capture and disposes the recorder.
   Future<void> dispose() async {

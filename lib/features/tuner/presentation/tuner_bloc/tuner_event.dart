@@ -51,3 +51,14 @@ final class TunerPitchUpdated extends TunerEvent {
   @override
   List<Object?> get props => [reading];
 }
+
+/// Enables or disables platform noise suppression.
+final class TunerNoiseSuppressionToggled extends TunerEvent {
+  const new(this.enabled);
+
+  /// Whether noise suppression should be active.
+  final bool enabled;
+
+  @override
+  List<Object?> get props => [enabled];
+}
