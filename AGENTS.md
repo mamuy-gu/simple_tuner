@@ -34,6 +34,9 @@ Skills live in `.agents/skills/` and are tracked in `skills-lock.json`.
 - Official Flutter skills — `flutter/agent-plugins` (`flutter-*`).
 - Official Dart skills — `dart-lang/skills` (`dart-*`).
 - Material Design 3 — `hamen/material-3-skill` (`material-3`).
+- Bloc/Cubit — `andrewyng/context-hub` (`bloc-cubit`) plus the local
+  `flutter-bloc-conventions` (names, `bloc_lint`); the local one is not tracked
+  in `skills-lock.json`, so `skills update` leaves it alone.
 - Simplicity — `DietrichGebert/ponytail` (`ponytail`), pinned to **lite**: build
   what was asked, name the smaller alternative in one line and let the user
   pick. "ponytail full" / "ponytail ultra" / "normal mode" switch it.
