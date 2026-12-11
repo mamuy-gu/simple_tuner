@@ -1,11 +1,13 @@
 {
-    "name": "simple_tuner",
-    "short_name": "simple_tuner",
+    "name": "Тюнер",
+    "short_name": "Тюнер",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Simple chromatic tuner built with Flutter.",
+    "background_color": "#0B0D12",
+    "theme_color": "#0B0D12",
+    "description": "Хроматический тюнер для гитары, бас-гитары и укулеле.",
+    "lang": "ru",
+    "dir": "ltr",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
