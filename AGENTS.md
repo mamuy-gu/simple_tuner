@@ -34,6 +34,9 @@ Skills live in `.agents/skills/` and are tracked in `skills-lock.json`.
 - Official Flutter skills — `flutter/agent-plugins` (`flutter-*`).
 - Official Dart skills — `dart-lang/skills` (`dart-*`).
 - Material Design 3 — `hamen/material-3-skill` (`material-3`).
+- Simplicity — `DietrichGebert/ponytail` (`ponytail`), pinned to **lite**: build
+  what was asked, name the smaller alternative in one line and let the user
+  pick. "ponytail full" / "ponytail ultra" / "normal mode" switch it.
 - Package skills — installed from the `skills_lint` dev dependency with
   `fvm dart run skills@ get --agent generic -p skills_lint --all`
   (`skills-lint-setup`, `skills-lint-validation`).
