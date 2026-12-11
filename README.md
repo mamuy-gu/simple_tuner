@@ -2,16 +2,21 @@
 
 Simple chromatic tuner built with Flutter.
 
-## Getting Started
+## Requirements
 
-This project is a starting point for a Flutter application.
+- [FVM](https://fvm.app) — the Flutter SDK version is pinned in `.fvmrc` (3.50.2).
 
-A few resources to get you started if this is your first Flutter project:
+## Getting started
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+fvm install
+fvm flutter pub get
+fvm flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Checks
+
+```bash
+fvm flutter analyze
+fvm flutter test
+```
