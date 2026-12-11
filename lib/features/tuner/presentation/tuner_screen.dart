@@ -71,14 +71,23 @@ class TunerScreen extends StatelessWidget {
                       enabled: state.noiseSuppressionEnabled,
                       isStarting: state is TunerInitial && state.isStarting,
                     ),
-                    builder: (context, selection) => SwitchListTile.adaptive(
-                      contentPadding: .zero,
-                      secondary: const Icon(Icons.noise_aware),
-                      title: const Text('Шумоподавление'),
-                      value: selection.enabled,
-                      onChanged: selection.isStarting
-                          ? null
-                          : (enabled) => context.read<TunerBloc>().add(TunerNoiseSuppressionToggled(enabled)),
+                    builder: (context, selection) => MergeSemantics(
+                      child: Row(
+                        spacing: 8.0,
+                        mainAxisAlignment: .end,
+                        children: [
+                          const Icon(Icons.noise_aware),
+                          const Text('Шумоподавление'),
+                          Switch.adaptive(
+                            value: selection.enabled,
+                            onChanged: selection.isStarting
+                                ? null
+                                : (enabled) => context.read<TunerBloc>().add(
+                                    TunerNoiseSuppressionToggled(enabled),
+                                  ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   BlocSelector<TunerBloc, TunerState, ({double? cents, bool isInTune, bool hasSignal})>(
