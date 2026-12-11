@@ -31,7 +31,9 @@ final class _IsolatePitchAnalyzer implements PitchAnalyzer {
   }
 
   @override
-  void add(AudioFrame frame) {
+  void add(
+    AudioFrame frame,
+  ) {
     _sendPort?.send(frame);
   }
 
@@ -44,7 +46,9 @@ final class _IsolatePitchAnalyzer implements PitchAnalyzer {
     await _readings.close();
   }
 
-  void _onMessage(Object? message) {
+  void _onMessage(
+    Object? message,
+  ) {
     if (message is SendPort) {
       _ready.complete(message);
     } else if (message == null) {
@@ -57,7 +61,9 @@ final class _IsolatePitchAnalyzer implements PitchAnalyzer {
   }
 }
 
-void _analyze(SendPort output) {
+void _analyze(
+  SendPort output,
+) {
   final input = ReceivePort();
   output.send(input.sendPort);
 

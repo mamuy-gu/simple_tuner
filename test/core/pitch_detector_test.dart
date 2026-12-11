@@ -23,9 +23,15 @@ Float32List _sine(
   return samples;
 }
 
-double _cents(double detected, double expected) => 1200 * math.log(detected / expected) / math.ln2;
+double _cents(
+  double detected,
+  double expected,
+) => 1200 * math.log(detected / expected) / math.ln2;
 
-void _expectFrequency(PitchDetection? detection, double expected) {
+void _expectFrequency(
+  PitchDetection? detection,
+  double expected,
+) {
   expect(detection, isNotNull, reason: 'no pitch for $expected Hz');
   final (:frequency, :confidence) = detection!;
 
@@ -40,7 +46,7 @@ void _expectFrequency(PitchDetection? detection, double expected) {
 void main() {
   group('PitchDetector', () {
     test('detects standard guitar open strings', () {
-      const strings = <double>[
+      const strings = [
         82.40689,
         110.0,
         146.83238,
@@ -55,7 +61,7 @@ void main() {
     });
 
     test('detects bass E1 and the C1..C8 edges', () {
-      const frequencies = <double>[41.20344, 32.7032, 4186.009];
+      const frequencies = [41.20344, 32.7032, 4186.009];
 
       for (final hz in frequencies) {
         _expectFrequency(_detector.detect(_sine(hz)), hz);
@@ -63,7 +69,7 @@ void main() {
     });
 
     test('keeps detuned strings within one cent', () {
-      for (final offset in <double>[-25, 25]) {
+      for (final offset in [-25, 25]) {
         final hz = 440 * math.pow(2, offset / 1200).toDouble();
 
         _expectFrequency(_detector.detect(_sine(hz)), hz);

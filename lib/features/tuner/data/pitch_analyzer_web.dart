@@ -19,7 +19,9 @@ final class _InlinePitchAnalyzer implements PitchAnalyzer {
   Future<void> start() => Future<void>.value();
 
   @override
-  void add(AudioFrame frame) {
+  void add(
+    AudioFrame frame,
+  ) {
     if (_readings.isClosed) {
       return;
     }

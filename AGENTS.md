@@ -87,6 +87,16 @@ explicit types for fields without an initializer and for public API. When the
 field type was the context for a dot shorthand, spell the type once in the
 initializer: `final _frames = StreamController<AudioFrame>.broadcast();`.
 
+Do not write element types on collection literals (`[1, 2]`, `{'a': 1}`, not
+`<int>[1, 2]`); inference handles them. An empty literal without a context still
+needs its element type, for example `final frames = <Float32List>[];`.
+
+Bloc events are `Tuner` + past tense: `TunerStarted`, `TunerStopped`,
+`TunerPresetSelected`, `TunerStringSelected`, `TunerPitchUpdated`.
+
+Every class constructor and method parameter goes on its own line with a
+trailing comma, including single parameters.
+
 ## MCP servers
 
 - `dart` — Dart and Flutter MCP server (`dart mcp-server`): analysis, runtime

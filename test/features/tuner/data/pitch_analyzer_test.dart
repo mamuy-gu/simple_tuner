@@ -4,7 +4,9 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:simple_tuner/features/tuner/data/pitch_analyzer.dart';
 
-Float32List _sine(double hz) {
+Float32List _sine(
+  double hz,
+) {
   const sampleRate = 44100;
   const length = 4096;
   final samples = Float32List(length);

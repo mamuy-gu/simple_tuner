@@ -7,7 +7,9 @@ enum Instrument {
   bass('Бас-гитара'),
   ukulele('Укулеле');
 
-  new(this.label);
+  new(
+    this.label,
+  );
 
   /// Russian label for the UI.
   final String label;
@@ -39,49 +41,51 @@ final class TuningPreset {
   bool get isChromatic => openStrings.isEmpty;
 
   /// Open strings in international notation: `['E2', 'A2', ...]`.
-  List<String> get stringLabels => <String>[for (final midiNote in openStrings) NoteMapper.spn(midiNote)];
+  List<String> get stringLabels => [for (final midiNote in openStrings) NoteMapper.spn(midiNote)];
 
   /// Frequencies of the open strings in Hz.
-  List<double> get stringFrequencies => <double>[for (final midiNote in openStrings) NoteMapper.targetHz(midiNote)];
+  List<double> get stringFrequencies => [for (final midiNote in openStrings) NoteMapper.targetHz(midiNote)];
 }
 
 /// Built-in presets in picker order.
-const List<TuningPreset> kTuningPresets = <TuningPreset>[
-  TuningPreset(id: .chromatic, title: 'Хроматический', instrument: .chromatic, openStrings: <int>[]),
+const List<TuningPreset> kTuningPresets = [
+  TuningPreset(id: .chromatic, title: 'Хроматический', instrument: .chromatic, openStrings: []),
   TuningPreset(
     id: .guitarStandard,
     title: 'Стандартный',
     instrument: .guitar,
-    openStrings: <int>[40, 45, 50, 55, 59, 64], // E2 A2 D3 G3 B3 E4
+    openStrings: [40, 45, 50, 55, 59, 64], // E2 A2 D3 G3 B3 E4
   ),
   TuningPreset(
     id: .guitarDropD,
     title: 'Drop D',
     instrument: .guitar,
-    openStrings: <int>[38, 45, 50, 55, 59, 64], // D2 A2 D3 G3 B3 E4
+    openStrings: [38, 45, 50, 55, 59, 64], // D2 A2 D3 G3 B3 E4
   ),
   TuningPreset(
     id: .guitarDropC,
     title: 'Drop C',
     instrument: .guitar,
-    openStrings: <int>[36, 43, 48, 53, 57, 62], // C2 G2 C3 F3 A3 D4
+    openStrings: [36, 43, 48, 53, 57, 62], // C2 G2 C3 F3 A3 D4
   ),
   TuningPreset(
     id: .bassStandard,
     title: 'Стандартный',
     instrument: .bass,
-    openStrings: <int>[28, 33, 38, 43], // E1 A1 D2 G2
+    openStrings: [28, 33, 38, 43], // E1 A1 D2 G2
   ),
   TuningPreset(
     id: .ukuleleStandard,
     title: 'Стандартный GCEA',
     instrument: .ukulele,
-    openStrings: <int>[67, 60, 64, 69], // G4 C4 E4 A4
+    openStrings: [67, 60, 64, 69], // G4 C4 E4 A4
   ),
 ];
 
 /// Presets of [instrument] in picker order.
-List<TuningPreset> presetsFor(Instrument instrument) => <TuningPreset>[
+List<TuningPreset> presetsFor(
+  Instrument instrument,
+) => [
   for (final preset in kTuningPresets)
     if (preset.instrument == instrument) preset,
 ];

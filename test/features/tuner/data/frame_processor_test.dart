@@ -12,7 +12,7 @@ void main() {
       const Duration(seconds: 5),
     );
     processor.add(
-      Uint8List.fromList(<int>[
+      Uint8List.fromList([
         0x00, 0x40, // 0.5
         0x00, 0xC0, // -0.5
         0xFF, 0x7F, // 32767 -> ~1.0
@@ -21,7 +21,7 @@ void main() {
     );
 
     final frame = await frameFuture;
-    expect(frame, <double>[0.5, -0.5, 32767 / 32768, -1.0]);
+    expect(frame, [0.5, -0.5, 32767 / 32768, -1.0]);
 
     await processor.dispose();
   });

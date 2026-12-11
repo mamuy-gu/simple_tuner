@@ -6,7 +6,7 @@ import 'package:simple_tuner/core/music/note_mapper.dart';
 void main() {
   group('russianOctaveName', () {
     test('names every octave from C0 to C8', () {
-      const expected = <int, String>{
+      const expected = {
         0: 'Субконтроктава',
         1: 'Контроктава',
         2: 'Большая октава',
@@ -76,7 +76,7 @@ void main() {
     });
 
     test('maps standard guitar open strings', () {
-      const guitar = <String, double>{
+      const guitar = {
         'E2': 82.40689,
         'A2': 110.0,
         'D3': 146.83238,

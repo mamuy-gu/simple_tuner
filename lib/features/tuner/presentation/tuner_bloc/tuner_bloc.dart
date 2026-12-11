@@ -16,11 +16,11 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     required this._analyzer,
     TuningPreset? initialPreset,
   }) : super(TunerInitial(preset: initialPreset ?? kTuningPresets.first)) {
-    on<StartTuner>(_onStart);
-    on<StopTuner>(_onStop);
-    on<SelectPreset>(_onSelectPreset);
-    on<SelectString>(_onSelectString);
-    on<PitchUpdated>(_onPitchUpdated);
+    on<TunerStarted>(_onStart);
+    on<TunerStopped>(_onStop);
+    on<TunerPresetSelected>(_onTunerPresetSelected);
+    on<TunerStringSelected>(_onTunerStringSelected);
+    on<TunerPitchUpdated>(_onTunerPitchUpdated);
     on<_TunerFailed>(_onFailed);
   }
 
@@ -36,7 +36,10 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
   int? _lastSmoothingKey;
   var _isStarting = false;
 
-  Future<void> _onStart(StartTuner event, Emitter<TunerState> emit) async {
+  Future<void> _onStart(
+    TunerStarted event,
+    Emitter<TunerState> emit,
+  ) async {
     if (_isStarting || state is TunerListening) {
       return;
     }
@@ -67,7 +70,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
 
       await _analyzer.start();
       _readingSubscription = _analyzer.readings.listen(
-        (reading) => add(PitchUpdated(reading)),
+        (reading) => add(TunerPitchUpdated(reading)),
         onError: _onStreamError,
       );
       _frameSubscription = _audio.frames.listen(
@@ -118,7 +121,10 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     }
   }
 
-  Future<void> _onStop(StopTuner event, Emitter<TunerState> emit) async {
+  Future<void> _onStop(
+    TunerStopped event,
+    Emitter<TunerState> emit,
+  ) async {
     if (_isStarting || state is! TunerListening) {
       return;
     }
@@ -133,7 +139,10 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     );
   }
 
-  void _onSelectPreset(SelectPreset event, Emitter<TunerState> emit) {
+  void _onTunerPresetSelected(
+    TunerPresetSelected event,
+    Emitter<TunerState> emit,
+  ) {
     if (_isStarting) {
       return;
     }
@@ -151,7 +160,10 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     emit(_stateWithPreset(state, preset));
   }
 
-  void _onSelectString(SelectString event, Emitter<TunerState> emit) {
+  void _onTunerStringSelected(
+    TunerStringSelected event,
+    Emitter<TunerState> emit,
+  ) {
     if (_isStarting) {
       return;
     }
@@ -167,7 +179,10 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     emit(_stateWithString(state, index));
   }
 
-  void _onPitchUpdated(PitchUpdated event, Emitter<TunerState> emit) {
+  void _onTunerPitchUpdated(
+    TunerPitchUpdated event,
+    Emitter<TunerState> emit,
+  ) {
     final current = state;
     if (current is! TunerListening) {
       return;
@@ -211,7 +226,10 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     );
   }
 
-  int? _resolveStringIndex(TunerListening current, PitchReading reading) {
+  int? _resolveStringIndex(
+    TunerListening current,
+    PitchReading reading,
+  ) {
     final openStrings = current.preset.openStrings;
     if (openStrings.isEmpty) {
       return null;
@@ -237,14 +255,20 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     return bestIndex;
   }
 
-  void _onStreamError(Object error, StackTrace stackTrace) {
+  void _onStreamError(
+    Object error,
+    StackTrace stackTrace,
+  ) {
     if (state is! TunerListening) {
       return;
     }
     add(const _TunerFailed('Ошибка аудиопотока'));
   }
 
-  Future<void> _onFailed(_TunerFailed event, Emitter<TunerState> emit) async {
+  Future<void> _onFailed(
+    _TunerFailed event,
+    Emitter<TunerState> emit,
+  ) async {
     final current = state;
     if (current is! TunerListening) {
       return;
@@ -275,7 +299,10 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     }
   }
 
-  TunerState _stateWithPreset(TunerState current, TuningPreset preset) => switch (current) {
+  TunerState _stateWithPreset(
+    TunerState current,
+    TuningPreset preset,
+  ) => switch (current) {
     TunerInitial(isStarting: final isStarting) => TunerInitial(
       preset: preset,
       isStarting: isStarting,
@@ -291,7 +318,10 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     TunerListening() => TunerListening(preset: preset),
   };
 
-  TunerState _stateWithString(TunerState current, int? index) => switch (current) {
+  TunerState _stateWithString(
+    TunerState current,
+    int? index,
+  ) => switch (current) {
     TunerInitial(isStarting: final isStarting) => TunerInitial(
       preset: current.preset,
       selectedStringIndex: index,
@@ -321,10 +351,12 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
 }
 
 final class _TunerFailed extends TunerEvent {
-  const new(this.message);
+  const new(
+    this.message,
+  );
 
   final String message;
 
   @override
-  List<Object?> get props => <Object?>[message];
+  List<Object?> get props => [message];
 }

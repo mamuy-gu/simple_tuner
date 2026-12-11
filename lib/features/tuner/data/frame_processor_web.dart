@@ -4,10 +4,14 @@ import 'dart:typed_data';
 import 'frame_processor_base.dart';
 import 'pcm16_frame_assembler.dart';
 
-FrameProcessor createFrameProcessor({int frameSize = 4096}) => _InlineFrameProcessor(frameSize);
+FrameProcessor createFrameProcessor({
+  int frameSize = 4096,
+}) => _InlineFrameProcessor(frameSize);
 
 final class _InlineFrameProcessor implements FrameProcessor {
-  new(int frameSize) : _assembler = Pcm16FrameAssembler(frameSize: frameSize);
+  new(
+    int frameSize,
+  ) : _assembler = Pcm16FrameAssembler(frameSize: frameSize);
 
   final Pcm16FrameAssembler _assembler;
   final _frames = StreamController<Float32List>();
@@ -19,7 +23,9 @@ final class _InlineFrameProcessor implements FrameProcessor {
   Future<void> start() => Future<void>.value();
 
   @override
-  void add(Uint8List bytes) {
+  void add(
+    Uint8List bytes,
+  ) {
     if (_frames.isClosed) {
       return;
     }

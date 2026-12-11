@@ -5,7 +5,10 @@ import '../../domain/tuning_preset.dart';
 
 /// UI state of the tuner screen.
 sealed class TunerState extends Equatable {
-  const new({required this.preset, this.selectedStringIndex});
+  const new({
+    required this.preset,
+    this.selectedStringIndex,
+  });
 
   /// Active tuning preset.
   final TuningPreset preset;
@@ -14,7 +17,7 @@ sealed class TunerState extends Equatable {
   final int? selectedStringIndex;
 
   @override
-  List<Object?> get props => <Object?>[preset.id, selectedStringIndex];
+  List<Object?> get props => [preset.id, selectedStringIndex];
 }
 
 /// Idle state before the microphone starts.
@@ -29,7 +32,7 @@ final class TunerInitial extends TunerState {
   final bool isStarting;
 
   @override
-  List<Object?> get props => <Object?>[...super.props, isStarting];
+  List<Object?> get props => [...super.props, isStarting];
 }
 
 /// Microphone access was denied.
@@ -44,7 +47,7 @@ final class TunerPermissionDenied extends TunerState {
   final bool permanentlyDenied;
 
   @override
-  List<Object?> get props => <Object?>[...super.props, permanentlyDenied];
+  List<Object?> get props => [...super.props, permanentlyDenied];
 }
 
 /// Listening failed because of an audio or analyzer error.
@@ -59,7 +62,7 @@ final class TunerError extends TunerState {
   final String message;
 
   @override
-  List<Object?> get props => <Object?>[...super.props, message];
+  List<Object?> get props => [...super.props, message];
 }
 
 /// Microphone is running and readings are arriving.
@@ -97,7 +100,7 @@ final class TunerListening extends TunerState {
   }
 
   @override
-  List<Object?> get props => <Object?>[
+  List<Object?> get props => [
     ...super.props,
     reading,
     smoothedCents,

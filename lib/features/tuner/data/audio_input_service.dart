@@ -183,13 +183,18 @@ final class AudioInputService implements TunerAudioSource {
     }
   }
 
-  void _onConfigChanged(RecordConfig config) {
+  void _onConfigChanged(
+    RecordConfig config,
+  ) {
     if (config.sampleRate > 0) {
       _sampleRate = config.sampleRate;
     }
   }
 
-  void _onStreamError(Object error, StackTrace stackTrace) {
+  void _onStreamError(
+    Object error,
+    StackTrace stackTrace,
+  ) {
     _frames.addError(error, stackTrace);
   }
 }
