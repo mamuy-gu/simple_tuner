@@ -4,23 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 
+import 'audio_types.dart';
 import 'frame_processor.dart';
 import 'frame_processor_base.dart';
 
-/// Result of a microphone permission request.
-enum MicrophonePermission {
-  /// Access is granted.
-  granted,
-
-  /// Access was denied but can be requested again.
-  denied,
-
-  /// The user must enable access in the system settings.
-  permanentlyDenied,
-}
-
-/// One captured frame and the sample rate reported by the platform.
-typedef AudioFrame = ({Float32List samples, int sampleRate});
+export 'audio_types.dart';
 
 /// Thrown when the microphone cannot be started.
 final class AudioInputException implements Exception {
@@ -43,11 +31,26 @@ final class AudioInputException implements Exception {
   String toString() => message;
 }
 
+/// Minimal audio source used by the tuner BLoC.
+abstract interface class TunerAudioSource {
+  /// Normalized frames of `frameSize` samples each.
+  Stream<AudioFrame> get frames;
+
+  /// Requests microphone access.
+  Future<MicrophonePermission> requestPermission();
+
+  /// Starts capture.
+  Future<void> start();
+
+  /// Stops capture.
+  Future<void> stop();
+}
+
 /// Captures microphone audio as normalized 32-bit float frames.
 ///
 /// On web, call [start] or [requestPermission] from a user gesture: the browser
 /// opens the microphone prompt only inside that call stack.
-final class AudioInputService {
+final class AudioInputService implements TunerAudioSource {
   new({
     AudioRecorder? recorder,
     this._frameSize = 4096,
@@ -67,6 +70,7 @@ final class AudioInputService {
   var _recorderStarted = false;
 
   /// Normalized frames of `frameSize` samples each.
+  @override
   Stream<AudioFrame> get frames => _frames.stream;
 
   /// Sample rate currently reported by the platform.
@@ -76,6 +80,7 @@ final class AudioInputService {
   bool get isRunning => _recorderStarted;
 
   /// Requests microphone access.
+  @override
   Future<MicrophonePermission> requestPermission() async {
     if (kIsWeb) {
       try {
@@ -105,6 +110,7 @@ final class AudioInputService {
   }
 
   /// Starts capture. Must be called from a user gesture on web.
+  @override
   Future<void> start() async {
     if (_recorderStarted) {
       return;
@@ -149,6 +155,7 @@ final class AudioInputService {
   }
 
   /// Stops capture and releases the worker.
+  @override
   Future<void> stop() => _cleanup();
 
   /// Stops capture and disposes the recorder.
