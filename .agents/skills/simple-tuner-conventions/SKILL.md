@@ -11,7 +11,8 @@ metadata:
 # simple_tuner conventions
 
 Pair with `effective-dart`, `dart-modern-features`, `dart-dot-shorthands`,
-`flutter-bloc-conventions`, `flutter-bloc-architecture`, `bloc-cubit` and
+`dart-class-member-order`, `flutter-bloc-conventions`,
+`flutter-bloc-architecture`, `flutter-bloc-ui-performance`, `bloc-cubit` and
 `material-3`.
 
 ## Formatting
@@ -36,10 +37,17 @@ Pair with `effective-dart`, `dart-modern-features`, `dart-dot-shorthands`,
 `analysis_options.yaml` is a self-contained copy of `eta_lints` adjusted for
 Dart 3.14. Do not import `eta_lints` or `flutter_lints`.
 
+## Class layout
+
+Follow `dart-class-member-order`: constructors, constants, static members,
+final fields, mutable fields, getters and setters, operators, methods, `build`,
+then equality and diagnostics.
+
 ## Bloc
 
 Naming follows `flutter-bloc-conventions`; state boundaries, dependencies,
-lifecycle and tests follow `flutter-bloc-architecture`.
+lifecycle and tests follow `flutter-bloc-architecture`; widget subscriptions and
+rebuild scope follow `flutter-bloc-ui-performance`.
 
 Events are `Tuner` + past tense: `TunerStarted`, `TunerStopped`,
 `TunerPresetSelected`, `TunerStringSelected`, `TunerPitchUpdated`.

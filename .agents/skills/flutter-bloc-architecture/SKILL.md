@@ -13,7 +13,9 @@ metadata:
 
 This skill covers structure, state design, lifecycle and testing. It does not
 redefine event or state names: follow the naming and lint conventions of the
-project. For API usage and disposal rules see `bloc-cubit`.
+project. For API usage and disposal rules see `bloc-cubit`. For widget-level
+subscriptions and rebuild scoping see `flutter-bloc-ui-performance`; for class
+member order see `dart-class-member-order`.
 
 ## State shape
 
