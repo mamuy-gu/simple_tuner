@@ -10,10 +10,13 @@ import 'tuner_event.dart';
 import 'tuner_state.dart';
 
 /// Coordinates permissions, audio capture, pitch analysis and string matching.
+///
+/// Creates a fresh pitch analyzer for every listening session, because
+/// [PitchAnalyzer.dispose] closes its readings stream permanently.
 final class TunerBloc extends Bloc<TunerEvent, TunerState> {
   new({
     required this._audio,
-    required this._analyzer,
+    required this._createAnalyzer,
     TuningPreset? initialPreset,
   }) : super(TunerInitial(preset: initialPreset ?? kTuningPresets.first)) {
     on<TunerStarted>(_onStart);
@@ -28,7 +31,8 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
   static const _centsSmoothingFactor = 0.25;
 
   final TunerAudioSource _audio;
-  final PitchAnalyzer _analyzer;
+  final PitchAnalyzer Function() _createAnalyzer;
+  PitchAnalyzer? _analyzer;
   StreamSubscription<AudioFrame>? _frameSubscription;
   StreamSubscription<PitchReading?>? _readingSubscription;
 
@@ -68,13 +72,15 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
         return;
       }
 
-      await _analyzer.start();
-      _readingSubscription = _analyzer.readings.listen(
+      final analyzer = _createAnalyzer();
+      _analyzer = analyzer;
+      await analyzer.start();
+      _readingSubscription = analyzer.readings.listen(
         (reading) => add(TunerPitchUpdated(reading)),
         onError: _onStreamError,
       );
       _frameSubscription = _audio.frames.listen(
-        _analyzer.add,
+        analyzer.add,
         onError: _onStreamError,
         cancelOnError: false,
       );
@@ -291,11 +297,13 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     _readingSubscription = null;
     _smoothedCents = null;
     _lastSmoothingKey = null;
+    final analyzer = _analyzer;
+    _analyzer = null;
 
     try {
       await _audio.stop();
     } finally {
-      await _analyzer.dispose();
+      await analyzer?.dispose();
     }
   }
 

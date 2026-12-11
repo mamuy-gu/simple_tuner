@@ -16,7 +16,7 @@ void main() {
   testWidgets('renders the idle tuner screen', (tester) async {
     final audio = _FakeAudioSource();
     final analyzer = _FakePitchAnalyzer();
-    final bloc = TunerBloc(audio: audio, analyzer: analyzer);
+    final bloc = TunerBloc(audio: audio, createAnalyzer: () => analyzer);
     addTearDown(() async {
       await bloc.close();
       await audio.dispose();
@@ -32,7 +32,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Тюнер'), findsOneWidget);
+    expect(find.byType(TunerScreen), findsOneWidget);
     expect(find.text('Начать'), findsOneWidget);
     expect(find.text('Микрофон выключен'), findsOneWidget);
   });
@@ -40,7 +40,7 @@ void main() {
   testWidgets('shows the note readout', (tester) async {
     final audio = _FakeAudioSource();
     final analyzer = _FakePitchAnalyzer();
-    final bloc = TunerBloc(audio: audio, analyzer: analyzer);
+    final bloc = TunerBloc(audio: audio, createAnalyzer: () => analyzer);
     addTearDown(() async {
       await bloc.close();
       await audio.dispose();

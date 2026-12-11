@@ -19,7 +19,7 @@ class TunerApp extends StatelessWidget {
     return BlocProvider<TunerBloc>(
       create: (_) => TunerBloc(
         audio: AudioInputService(),
-        analyzer: createPitchAnalyzer(),
+        createAnalyzer: createPitchAnalyzer,
       ),
       child: MaterialApp(
         title: 'Тюнер',

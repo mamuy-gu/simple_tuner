@@ -13,5 +13,8 @@ abstract interface class PitchAnalyzer {
   void add(AudioFrame frame);
 
   /// Stops the worker and closes [readings].
+  ///
+  /// The instance cannot be restarted; create a new analyzer for the next
+  /// listening session.
   Future<void> dispose();
 }
