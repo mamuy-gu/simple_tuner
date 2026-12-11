@@ -86,12 +86,12 @@ void main() {
     });
 
     test('returns null for silence and short buffers', () {
-      expect(_detector.detect(.new(_bufferSize)), isNull);
+      expect(_detector.detect(Float32List(_bufferSize)), isNull);
       expect(
-        _detector.detect(.new(_detector.minimumSamples - 1)),
+        _detector.detect(Float32List(_detector.minimumSamples - 1)),
         isNull,
       );
-      expect(_detector.detect(.new(0)), isNull);
+      expect(_detector.detect(Float32List(0)), isNull);
     });
 
     test('rejects white noise', () {

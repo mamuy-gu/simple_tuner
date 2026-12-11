@@ -65,7 +65,7 @@ void _processFrames(SendPort output) {
   var assembler = Pcm16FrameAssembler();
   input.listen((message) {
     if (message is int) {
-      assembler = .new(frameSize: message);
+      assembler = Pcm16FrameAssembler(frameSize: message);
     } else if (message is Uint8List) {
       for (final frame in assembler.add(message)) {
         output.send(frame);

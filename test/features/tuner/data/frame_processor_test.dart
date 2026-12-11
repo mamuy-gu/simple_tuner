@@ -7,7 +7,7 @@ void main() {
     await processor.start();
 
     final frameFuture = processor.frames.first.timeout(
-      const .new(seconds: 5),
+      const Duration(seconds: 5),
     );
     processor.add(
       .fromList([

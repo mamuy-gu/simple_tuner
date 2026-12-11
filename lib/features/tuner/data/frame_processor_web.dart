@@ -7,7 +7,7 @@ import 'pcm16_frame_assembler.dart';
 FrameProcessor createFrameProcessor({int frameSize = 4096}) => _InlineFrameProcessor(frameSize);
 
 final class _InlineFrameProcessor implements FrameProcessor {
-  new(int frameSize) : _assembler = .new(frameSize: frameSize);
+  new(int frameSize) : _assembler = Pcm16FrameAssembler(frameSize: frameSize);
 
   final Pcm16FrameAssembler _assembler;
   final _frames = StreamController<Float32List>();

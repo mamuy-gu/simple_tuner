@@ -102,7 +102,7 @@ void main() {
     blocTest<TunerBloc, TunerState>(
       'maps a start exception to an error state',
       build: () {
-        audio.startError = const .new('boom');
+        audio.startError = const AudioInputException('boom');
         return TunerBloc(audio: audio, analyzer: analyzer);
       },
       act: (bloc) => bloc.add(const TunerStarted()),
@@ -123,7 +123,7 @@ void main() {
     blocTest<TunerBloc, TunerState>(
       'maps a permission exception to permission denied',
       build: () {
-        audio.startError = const .new(
+        audio.startError = const AudioInputException(
           'denied',
           permissionDenied: true,
           permanentlyDenied: true,

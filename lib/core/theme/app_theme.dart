@@ -2,33 +2,33 @@ import 'package:material_ui/material_ui.dart';
 
 /// Dark studio theme shared by the app and widget tests.
 ThemeData buildTunerTheme() {
-  return .new(
+  return ThemeData(
     brightness: .dark,
     colorScheme: .fromSeed(
-      seedColor: const .new(0xFF7C5CFF),
+      seedColor: const Color(0xFF7C5CFF),
       brightness: .dark,
     ),
-    scaffoldBackgroundColor: const .new(0xFF0B0D12),
+    scaffoldBackgroundColor: const Color(0xFF0B0D12),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
       centerTitle: false,
     ),
-    cardTheme: .new(
-      color: const .new(0xFF151A23),
+    cardTheme: CardThemeData(
+      color: const Color(0xFF151A23),
       elevation: 0,
       margin: .zero,
       shape: RoundedRectangleBorder(
         borderRadius: .circular(24),
       ),
     ),
-    filledButtonTheme: .new(
+    filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const .fromHeight(56),
         shape: RoundedRectangleBorder(
           borderRadius: .circular(18),
         ),
-        textStyle: const .new(
+        textStyle: const TextStyle(
           fontSize: 16,
           fontWeight: .w600,
         ),

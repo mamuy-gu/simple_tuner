@@ -2,8 +2,8 @@
 name: dart-dot-shorthands
 description: >-
   Use when writing or reviewing Dart code that can omit a type name before an
-  enum value, constructor, static member, or constant. Covers dot shorthand
-  context types, const expressions, limits and project rules.
+  enum value, named constructor, static member, or constant. Covers context
+  types, const declarations, limits and project rules.
 metadata:
   source: https://dart.dev/language/dot-shorthands
 ---
@@ -12,9 +12,9 @@ metadata:
 
 Requires Dart 3.10 or newer. This project uses Dart 3.14.
 
-Use `.foo` whenever the surrounding context type is known and the compiler and
-linter accept it. Do not add a redundant type annotation just to enable a
-shorthand; use it where the type is already explicit or inferred from context.
+Use `.foo` when the surrounding context type is known and the compiler and
+linter accept it. One exception: do not use `.new` for unnamed constructors.
+Write the class name (`ThemeData(...)`, `PitchDetector(...)`); it reads better.
 
 ## Context type
 
@@ -30,68 +30,83 @@ Status pick(bool run) => run ? .running : .stopped;
 
 ## Enums
 
-Use shorthand in assignments, returns, arguments, switch cases, const
-collections, and the right side of equality checks.
+Use shorthand in assignments, returns, arguments, switch cases, and the right
+side of equality checks. A typed parameter gives a collection its element
+context.
 
 ```dart
-final chip = FilterChip(
-  selected: state.mode == .automatic,
-  label: const Text('Авто'),
-);
+bool isRunning = status == .running;
 
-SeekMode next = switch (mode) {
-  .automatic => .automatic,
-  .manual => .manual,
+Status next = switch (status) {
+  .running => .stopped,
+  .stopped => .running,
 };
 
-const List<Status> modes = [.running, .stopped];
+void setModes(List<Status> modes) {}
+setModes([.running, .stopped]);
 ```
 
-## Constructors
+## Named constructors
 
 Named and factory constructors use the same syntax, including generic classes:
 
 ```dart
-final theme = ThemeData(colorScheme: .fromSeed(seedColor: seed));
-final list = List<int>.filled(3, 0); // No shorthand without a context.
-List<int> typed = .filled(3, 0);
-const size = Size.fromHeight(56); // No context? Keep explicit.
 void setSize(Size size) {}
-setSize(const .fromHeight(56)); // Parameter type is the context.
+setSize(const .fromHeight(56));
+
+List<int> typed = .filled(3, 0);
+
+final theme = ThemeData(
+  colorScheme: .fromSeed(seedColor: const Color(0xFF7C5CFF)),
+);
 ```
 
-Unnamed constructors use `.new`, mainly for fields or variables whose type is
-already explicit, and for arguments or return types:
+## Unnamed constructors
+
+The language supports `.new`, but this project uses the class name for
+readability:
 
 ```dart
 class PageState extends State<Page> {
-  final ScrollController controller = .new();
+  final controller = ScrollController();
 }
 
-ThemeData theme() => .new(brightness: .dark);
+ThemeData theme() => ThemeData(brightness: .dark);
 
 void configure(RecordConfig config) {}
-configure(.new(encoder: .pcm16bits));
+configure(RecordConfig(encoder: .pcm16bits));
 ```
 
 ## Static members
 
-Any static method, getter, or field can use shorthand when the context type is
-its declaring type:
+Static methods, getters, and fields use shorthand when the context type is the
+declaring type:
 
 ```dart
 int port = .parse('8080');
 BigInt zero = .zero;
+Future<void> start() => .value();
+Stream<int> emptyStream() => const .empty();
 ```
 
-## Const expressions
+## Constants
 
-Shorthand works in constant contexts when the resolved member is const:
+Omit the type when the initializer makes it clear, even for top-level and
+static constants:
 
 ```dart
-const Size size = .fromHeight(56);
-const Color color = .new(0xFF4ADE80);
-const List<Status> modes = [.running, .stopped];
+const kA4Hz = 440.0;
+const kTuningPresets = [TuningPreset(...), TuningPreset(...)];
+const _inTuneColor = Color(0xFF4ADE80);
+```
+
+Because the constant type is inferred, its initializer has no context, so
+constructors inside constant declarations stay explicit. Shorthand still works
+when a typed context wraps the const expression:
+
+```dart
+void setSize(Size size) {}
+setSize(const .fromHeight(56));
 ```
 
 ## Limits
@@ -108,22 +123,21 @@ const List<Status> modes = [.running, .stopped];
 - **Equality is asymmetric.** The shorthand must be on the right side:
   `status == .running` works; `.running == status` does not. A complex right
   side and a cast that erases the type do not work.
-- **No context, no shorthand.** `final x = .new();`, `final status = .running;`,
+- **No context, no shorthand.** `final x = Foo();`, `final status = .running;`,
   and expression statements such as `.log('x');` do not compile.
-- **Operators don't pass context inward.** `center + .new(1, 2) * 3` has no
-  context for `.new`; keep `Offset(...)` or add a typed local.
+- **Operators don't pass context inward.** `center + Offset(1, 2) * 3` has no
+  context for the `Offset` receiver; keep the explicit constructor or add a
+  typed local.
 - **Chains.** The resolved value must match the original context type after the
   chain; `.fromCharCode(72).toLowerCase()` works for a `String` context.
 - **Nullable and `FutureOr`.** Static members of `T` work for `T?` and
   `FutureOr<T>`, not for `Null` or `Future`.
-- **No type annotation tax.** Do not turn `final controller = Controller();`
-  into `final Controller controller = .new();` just to use `.new`; the inferred
-  form is preferred in this project. Use `.new` for return types, parameters,
-  typed fields, and const collections.
 
-## Lints
+## Project rules
 
-`unnecessary_constructor_name` does not flag shorthand `.new`; it only flags
-`Type.new(...)`. `omit_local_variable_types` still rejects redundant local type
-annotations, so do not introduce them for shorthand. Run
-`fvm dart format lib test` and `fvm flutter analyze` after edits.
+- Never use `.new`; write the class name.
+- Omit types on constants whose initializer makes the type clear, including
+  global and static constants.
+- Do not add a redundant type annotation just to enable shorthand. Use it where
+  the type is already explicit or provided by context.
+- Run `fvm dart format lib test` and `fvm flutter analyze` after edits.

@@ -67,7 +67,7 @@ void _analyze(SendPort output) {
     if (message is AudioFrame) {
       if (detector == null || sampleRate != message.sampleRate) {
         sampleRate = message.sampleRate;
-        detector = .new(sampleRate: sampleRate.toDouble());
+        detector = PitchDetector(sampleRate: sampleRate.toDouble());
       }
 
       final detection = detector!.detect(message.samples);

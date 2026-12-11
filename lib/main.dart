@@ -17,7 +17,7 @@ class TunerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<TunerBloc>(
-      create: (_) => .new(
+      create: (_) => TunerBloc(
         audio: AudioInputService(),
         analyzer: createPitchAnalyzer(),
       ),

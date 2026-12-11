@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-const Color _inTuneColor = .new(0xFF4ADE80);
-const Color _nearColor = .new(0xFFFBBF24);
-const Color _farColor = .new(0xFFF87171);
+const _inTuneColor = Color(0xFF4ADE80);
+const _nearColor = Color(0xFFFBBF24);
+const _farColor = Color(0xFFF87171);
 
 /// Color of the needle and the readout for the current deviation.
 Color gaugeStatusColor({
@@ -50,7 +50,7 @@ class ArcNeedleGauge extends StatelessWidget {
       height: 230,
       child: LayoutBuilder(
         builder: (context, constraints) => CustomPaint(
-          size: .new(constraints.maxWidth, constraints.maxHeight),
+          size: Size(constraints.maxWidth, constraints.maxHeight),
           painter: _ArcNeedleGaugePainter(
             cents: cents ?? 0,
             isInTune: isInTune,
@@ -146,7 +146,7 @@ final class _ArcNeedleGaugePainter extends CustomPainter {
       ..strokeCap = .round;
     canvas
       ..drawLine(center, needleEnd, needlePaint)
-      ..drawCircle(center, 7, .new()..color = needleColor);
+      ..drawCircle(center, 7, Paint()..color = needleColor);
   }
 
   void _paintLabel(
@@ -158,7 +158,7 @@ final class _ArcNeedleGaugePainter extends CustomPainter {
     final painter = TextPainter(
       text: TextSpan(
         text: text,
-        style: .new(
+        style: TextStyle(
           color: color,
           fontSize: 11,
           fontWeight: .w600,
@@ -168,7 +168,7 @@ final class _ArcNeedleGaugePainter extends CustomPainter {
     )..layout();
     painter.paint(
       canvas,
-      offset - .new(painter.width / 2, painter.height / 2),
+      offset - Offset(painter.width / 2, painter.height / 2),
     );
   }
 

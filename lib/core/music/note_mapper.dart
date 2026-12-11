@@ -3,16 +3,16 @@ import 'dart:math' as math;
 import 'package:equatable/equatable.dart';
 
 /// Reference pitch of A4 fixed by the MVP spec.
-const double kA4Hz = 440.0;
+const kA4Hz = 440.0;
 
 /// Lowest supported note: C1 (MIDI 24).
-const int kMinMidiNote = 24;
+const kMinMidiNote = 24;
 
 /// Highest supported note: C8 (MIDI 108).
-const int kMaxMidiNote = 108;
+const kMaxMidiNote = 108;
 
 /// Deviation in cents still treated as in tune by the gauge.
-const double kInTuneCents = 3.0;
+const kInTuneCents = 3.0;
 
 const _noteNames = [
   'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B', //
@@ -95,7 +95,7 @@ abstract final class NoteMapper {
     }
 
     final target = targetHz(midiNote);
-    return .new(
+    return PitchReading(
       frequency: hz,
       midiNote: midiNote,
       cents: _roundCents(centsOffset(hz, midiNote)),

@@ -46,33 +46,33 @@ final class TuningPreset {
 }
 
 /// Built-in presets in picker order.
-const List<TuningPreset> kTuningPresets = [
-  .new(id: .chromatic, title: 'Хроматический', instrument: .chromatic, openStrings: []),
-  .new(
+const kTuningPresets = [
+  TuningPreset(id: .chromatic, title: 'Хроматический', instrument: .chromatic, openStrings: []),
+  TuningPreset(
     id: .guitarStandard,
     title: 'Стандартный',
     instrument: .guitar,
     openStrings: [40, 45, 50, 55, 59, 64], // E2 A2 D3 G3 B3 E4
   ),
-  .new(
+  TuningPreset(
     id: .guitarDropD,
     title: 'Drop D',
     instrument: .guitar,
     openStrings: [38, 45, 50, 55, 59, 64], // D2 A2 D3 G3 B3 E4
   ),
-  .new(
+  TuningPreset(
     id: .guitarDropC,
     title: 'Drop C',
     instrument: .guitar,
     openStrings: [36, 43, 48, 53, 57, 62], // C2 G2 C3 F3 A3 D4
   ),
-  .new(
+  TuningPreset(
     id: .bassStandard,
     title: 'Стандартный',
     instrument: .bass,
     openStrings: [28, 33, 38, 43], // E1 A1 D2 G2
   ),
-  .new(
+  TuningPreset(
     id: .ukuleleStandard,
     title: 'Стандартный GCEA',
     instrument: .ukulele,

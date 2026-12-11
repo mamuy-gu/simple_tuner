@@ -22,12 +22,13 @@ Pair with `effective-dart`, `dart-modern-features`, `dart-dot-shorthands`,
 - No element types on collection literals: `[1, 2]`, `{'a': 1}`, not
   `<int>[1, 2]`. An empty literal without a context still needs one:
   `final frames = <Float32List>[];`.
-- Infer private field and test constant types from initializers:
-  `var _counter = 0;`, `final _responses = ReceivePort();`,
-  `const _detector = PitchDetector();`. Keep explicit types for fields without
-  initializers and for public API.
-- Use dot shorthands per the `dart-dot-shorthands` skill; apply them everywhere
-  the compiler and linter accept.
+- Infer types for fields and constants from initializers, including global and
+  static constants: `const kA4Hz = 440.0;`, `const kTuningPresets = [...]`,
+  `var _counter = 0;`. Keep explicit types for fields without initializers and
+  uninitialized public API.
+- Use enum, named-constructor and static-member dot shorthands per
+  `dart-dot-shorthands`; write the class name for unnamed constructors (`.new`
+  is not used).
 
 ## Lints
 

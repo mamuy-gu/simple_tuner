@@ -47,7 +47,7 @@ class _TunerScreenState extends State<TunerScreen> {
                 padding: const .fromLTRB(16, 8, 16, 24),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const .new(maxWidth: 560),
+                    constraints: const BoxConstraints(maxWidth: 560),
                     child: Column(
                       crossAxisAlignment: .stretch,
                       children: [
@@ -120,7 +120,7 @@ class _InstrumentPicker extends StatelessWidget {
         showSelectedIcon: false,
         segments: [
           for (final instrument in Instrument.values)
-            .new(
+            ButtonSegment<Instrument>(
               value: instrument,
               label: Text(instrument.label),
             ),
@@ -222,7 +222,7 @@ class _ReadoutCard extends StatelessWidget {
       child: Padding(
         padding: const .all(24),
         child: ConstrainedBox(
-          constraints: const .new(minHeight: 176),
+          constraints: const BoxConstraints(minHeight: 176),
           child: switch (current) {
             TunerInitial(isStarting: true) => const _StatusMessage(
               icon: Icons.hourglass_top,
