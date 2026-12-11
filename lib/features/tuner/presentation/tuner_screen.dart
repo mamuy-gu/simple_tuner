@@ -19,84 +19,98 @@ bool _isInTune(TunerState state) => state is TunerListening && state.isInTune;
 class TunerScreen extends StatelessWidget {
   const new({super.key});
 
+  void _retryAfterFailure(BuildContext context) {
+    final bloc = context.read<TunerBloc>();
+    final state = bloc.state;
+    if (state is TunerPermissionDenied || state is TunerError) {
+      bloc.add(const TunerStarted());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocListener<TunerBloc, TunerState>(
-      listenWhen: (previous, current) => _isInTune(current) && !_isInTune(previous),
-      listener: (context, state) => unawaited(HapticFeedback.lightImpact()),
-      child: Scaffold(
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const .all(16.0),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: Column(
-                  spacing: 12.0,
-                  crossAxisAlignment: .stretch,
-                  children: [
-                    BlocSelector<TunerBloc, TunerState, Instrument>(
-                      selector: (state) => state.preset.instrument,
-                      builder: (context, instrument) => _InstrumentPicker(instrument: instrument),
+    final screen = Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const .all(16.0),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Column(
+                spacing: 12.0,
+                crossAxisAlignment: .stretch,
+                children: [
+                  BlocSelector<TunerBloc, TunerState, Instrument>(
+                    selector: (state) => state.preset.instrument,
+                    builder: (context, instrument) => _InstrumentPicker(instrument: instrument),
+                  ),
+                  BlocSelector<TunerBloc, TunerState, ({Instrument instrument, TuningId presetId})>(
+                    selector: (state) => (instrument: state.preset.instrument, presetId: state.preset.id),
+                    builder: (context, selection) => _TuningPicker(
+                      instrument: selection.instrument,
+                      presetId: selection.presetId,
                     ),
-                    BlocSelector<TunerBloc, TunerState, ({Instrument instrument, TuningId presetId})>(
-                      selector: (state) => (instrument: state.preset.instrument, presetId: state.preset.id),
-                      builder: (context, selection) => _TuningPicker(
-                        instrument: selection.instrument,
-                        presetId: selection.presetId,
-                      ),
+                  ),
+                  BlocSelector<TunerBloc, TunerState, ({TuningId presetId, int? selectedStringIndex})>(
+                    selector: (state) => (presetId: state.preset.id, selectedStringIndex: state.selectedStringIndex),
+                    builder: (context, selection) {
+                      final preset = kTuningPresets.firstWhere(
+                        (candidate) => candidate.id == selection.presetId,
+                      );
+                      if (preset.openStrings.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return _StringPicker(
+                        preset: preset,
+                        selectedStringIndex: selection.selectedStringIndex,
+                      );
+                    },
+                  ),
+                  BlocSelector<TunerBloc, TunerState, ({double? cents, bool isInTune, bool hasSignal})>(
+                    selector: (state) {
+                      final listening = state is TunerListening ? state : null;
+                      final cents = listening?.smoothedCents;
+                      return (
+                        cents: cents,
+                        isInTune: listening?.isInTune ?? false,
+                        hasSignal: cents != null,
+                      );
+                    },
+                    builder: (context, data) => _Gauge(
+                      cents: data.cents,
+                      isInTune: data.isInTune,
+                      hasSignal: data.hasSignal,
                     ),
-                    BlocSelector<TunerBloc, TunerState, ({TuningId presetId, int? selectedStringIndex})>(
-                      selector: (state) => (presetId: state.preset.id, selectedStringIndex: state.selectedStringIndex),
-                      builder: (context, selection) {
-                        final preset = kTuningPresets.firstWhere(
-                          (candidate) => candidate.id == selection.presetId,
-                        );
-                        if (preset.openStrings.isEmpty) {
-                          return const SizedBox.shrink();
-                        }
-                        return _StringPicker(
-                          preset: preset,
-                          selectedStringIndex: selection.selectedStringIndex,
-                        );
-                      },
+                  ),
+                  BlocBuilder<TunerBloc, TunerState>(
+                    builder: (context, state) => _ReadoutCard(state: state),
+                  ),
+                  if (!kIsWeb)
+                    BlocSelector<TunerBloc, TunerState, bool>(
+                      selector: (state) => state is TunerPermissionDenied,
+                      builder: (context, isDenied) => isDenied
+                          ? OutlinedButton.icon(
+                              onPressed: () => unawaited(openAppSettings()),
+                              icon: const Icon(Icons.settings_outlined),
+                              label: const Text('Открыть настройки'),
+                            )
+                          : const SizedBox.shrink(),
                     ),
-                    BlocSelector<TunerBloc, TunerState, ({double? cents, bool isInTune, bool hasSignal})>(
-                      selector: (state) {
-                        final listening = state is TunerListening ? state : null;
-                        final cents = listening?.smoothedCents;
-                        return (
-                          cents: cents,
-                          isInTune: listening?.isInTune ?? false,
-                          hasSignal: cents != null,
-                        );
-                      },
-                      builder: (context, data) => _Gauge(
-                        cents: data.cents,
-                        isInTune: data.isInTune,
-                        hasSignal: data.hasSignal,
-                      ),
-                    ),
-                    BlocBuilder<TunerBloc, TunerState>(
-                      builder: (context, state) => _ReadoutCard(state: state),
-                    ),
-                    if (!kIsWeb)
-                      BlocSelector<TunerBloc, TunerState, bool>(
-                        selector: (state) => state is TunerPermissionDenied,
-                        builder: (context, isDenied) => isDenied
-                            ? OutlinedButton.icon(
-                                onPressed: () => unawaited(openAppSettings()),
-                                icon: const Icon(Icons.settings_outlined),
-                                label: const Text('Открыть настройки'),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                  ],
-                ),
+                ],
               ),
             ),
           ),
         ),
+      ),
+    );
+
+    return BlocListener<TunerBloc, TunerState>(
+      listenWhen: (previous, current) => _isInTune(current) && !_isInTune(previous),
+      listener: (context, state) => unawaited(HapticFeedback.lightImpact()),
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => _retryAfterFailure(context),
+        child: screen,
       ),
     );
   }
@@ -233,12 +247,12 @@ class _ReadoutCard extends StatelessWidget {
                 ? kIsWeb
                       ? 'Разрешите доступ в настройках браузера.'
                       : 'Разрешите доступ в настройках приложения.'
-                : 'Разрешите доступ к микрофону, чтобы начать настройку.',
+                : 'Коснитесь экрана, чтобы запросить доступ к микрофону.',
           ),
           TunerError(message: final message) => _StatusMessage(
             icon: Icons.error_outline,
             title: 'Ошибка',
-            body: message,
+            body: '$message. Коснитесь экрана, чтобы повторить.',
           ),
           TunerListening() when reading == null => const _StatusMessage(
             icon: Icons.graphic_eq,
@@ -275,16 +289,16 @@ class _StatusMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Row(
+      spacing: 16.0,
       crossAxisAlignment: .start,
       children: [
         Icon(icon, color: theme.colorScheme.onSurfaceVariant),
-        const SizedBox(width: 16),
         Expanded(
           child: Column(
+            spacing: 6.0,
             crossAxisAlignment: .start,
             children: [
               Text(title, style: theme.textTheme.titleLarge),
-              const SizedBox(height: 6),
               Text(
                 body,
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -294,10 +308,7 @@ class _StatusMessage extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing != null) ...[
-          const SizedBox(width: 16),
-          trailing!,
-        ],
+        ?trailing,
       ],
     );
   }
@@ -331,9 +342,11 @@ class _NoteReadout extends StatelessWidget {
     final centsText = '${cents >= 0 ? '+' : '−'}${cents.abs().toStringAsFixed(1)} ¢';
 
     return Column(
+      spacing: 8.0,
       crossAxisAlignment: .start,
       children: [
         Row(
+          spacing: 12.0,
           crossAxisAlignment: .end,
           children: [
             Text(
@@ -342,7 +355,6 @@ class _NoteReadout extends StatelessWidget {
                 fontWeight: .w700,
               ),
             ),
-            const SizedBox(width: 12),
             Expanded(
               child: Padding(
                 padding: const .only(bottom: 8),
@@ -356,7 +368,6 @@ class _NoteReadout extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
         Wrap(
           spacing: 16,
           runSpacing: 4,
@@ -375,10 +386,10 @@ class _NoteReadout extends StatelessWidget {
             ),
             if (isInTune)
               Row(
+                spacing: 4.0,
                 mainAxisSize: .min,
                 children: [
                   Icon(Icons.check_circle, size: 18, color: statusColor),
-                  const SizedBox(width: 4),
                   Text(
                     'В строе',
                     style: theme.textTheme.labelLarge?.copyWith(
@@ -389,15 +400,13 @@ class _NoteReadout extends StatelessWidget {
               ),
           ],
         ),
-        if (activeStringLabel != null) ...[
-          const SizedBox(height: 10),
+        if (activeStringLabel != null)
           Text(
             'Струна: $activeStringLabel${isAutoString ? ' · авто' : ''}',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-        ],
       ],
     );
   }

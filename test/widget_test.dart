@@ -37,6 +37,36 @@ void main() {
     expect(find.byType(FilledButton), findsNothing);
   });
 
+  testWidgets('retries the microphone after a permission denial', (tester) async {
+    final audio = _FakeAudioSource();
+    final analyzer = _FakePitchAnalyzer();
+    final bloc = TunerBloc(audio: audio, createAnalyzer: () => analyzer);
+    addTearDown(() async {
+      await bloc.close();
+      await audio.dispose();
+    });
+
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(
+          theme: buildTunerTheme(),
+          home: const TunerScreen(),
+        ),
+      ),
+    );
+
+    bloc.emit(TunerPermissionDenied(preset: kTuningPresets.first));
+    await tester.pump();
+    expect(find.text('Нет доступа к микрофону'), findsOneWidget);
+
+    await tester.tap(find.byType(TunerScreen));
+    await tester.pumpAndSettle();
+
+    expect(audio.startCalls, 1);
+    expect(bloc.state, isA<TunerListening>());
+  });
+
   testWidgets('shows the note readout', (tester) async {
     final audio = _FakeAudioSource();
     final analyzer = _FakePitchAnalyzer();
@@ -83,6 +113,7 @@ void main() {
 
 final class _FakeAudioSource implements TunerAudioSource {
   final _frames = StreamController<AudioFrame>.broadcast();
+  int startCalls = 0;
 
   @override
   Stream<AudioFrame> get frames => _frames.stream;
@@ -91,7 +122,9 @@ final class _FakeAudioSource implements TunerAudioSource {
   Future<MicrophonePermission> requestPermission() async => .granted;
 
   @override
-  Future<void> start() async {}
+  Future<void> start() async {
+    startCalls++;
+  }
 
   @override
   Future<void> stop() async {}
