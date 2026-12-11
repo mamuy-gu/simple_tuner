@@ -2,6 +2,8 @@
 
 Simple chromatic tuner built with Flutter.
 
+Supported platforms: Android, iOS, Web.
+
 ## Requirements
 
 - [FVM](https://fvm.app) — the Flutter SDK version is pinned in `.fvmrc` (3.50.2).
