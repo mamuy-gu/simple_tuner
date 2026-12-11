@@ -1,0 +1,60 @@
+# Project instructions
+
+Flutter app pinned to Flutter 3.50.2 via FVM. Always run tooling through FVM
+(`fvm flutter ...`, `fvm dart ...`); never call a global `flutter`/`dart`.
+
+## Flutter hot reload
+
+Rule source: `flutter/agent-plugins` → `rules/flutter-hot-reload.md`.
+
+Whenever you edit or modify any `.dart` file under `lib/`:
+
+1. **When to skip**
+   - **Files outside `lib/`**: only trigger hot reload or hot restart for
+     edits under `lib/`. Do not trigger for `test/**`, `integration_test/**`,
+     `benchmark/**`, `test_driver/**` or `example/**`.
+   - **Comments & documentation**: do not trigger when changes only affect
+     comments, docstrings, or whitespace.
+
+2. **Discover & connect**
+   - Discover running app instances with the `dtd` MCP tool
+     (`listDtdUris`, then `connect`) from the Dart MCP server.
+
+3. **Trigger hot reload / hot restart**
+   - Call the `hot_reload` MCP tool right after changes to UI widgets
+     (including `build` methods) or simple methods.
+   - Call the `hot_restart` MCP tool if fundamental logic, state
+     initialization (e.g. `initState`), global/static state, or `main()`
+     changed.
+
+## Agent skills
+
+Skills live in `.agents/skills/` and are tracked in `skills-lock.json`.
+
+- Official Flutter skills — `flutter/agent-plugins` (`flutter-*`).
+- Official Dart skills — `dart-lang/skills` (`dart-*`).
+- Material Design 3 — `hamen/material-3-skill` (`material-3`).
+- Package skills — installed from the `skills_lint` dev dependency with
+  `fvm dart run skills@ get --agent generic -p skills_lint --all`
+  (`skills-lint-setup`, `skills-lint-validation`).
+
+Refresh and validate:
+
+```bash
+npx --yes skills update
+fvm dart run skills@ get --agent generic -p skills_lint --all
+fvm dart run skills_lint
+```
+
+`fvm flutter test` also runs `test/skills_lint_test.dart`, so an invalid
+skill fails the test suite.
+
+## MCP servers
+
+- `dart` — Dart and Flutter MCP server (`dart mcp-server`): analysis, runtime
+  errors, hot reload, pub, tests.
+
+## UI
+
+The app targets Material Design 3. Consult the `material-3` skill before
+building or restyling screens.

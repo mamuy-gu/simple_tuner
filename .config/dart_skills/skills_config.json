@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "installations": {
+    "generic": {
+      "package:skills_lint": {
+        "skills": [
+          {
+            "name": "skills-lint-setup",
+            "installedAt": "2026-12-11T06:11:35.085812Z",
+            "contentHash": "eOHqu4rZasrFIpCPZKHfiA==",
+            "path": "skills/skills-lint-setup"
+          },
+          {
+            "name": "skills-lint-validation",
+            "installedAt": "2026-12-11T06:11:35.090341Z",
+            "contentHash": "QDX0OnYrt2Nfhnho2+geoA==",
+            "path": "skills/skills-lint-validation"
+          }
+        ]
+      }
+    }
+  }
+}
