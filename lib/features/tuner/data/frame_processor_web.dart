@@ -10,7 +10,7 @@ final class _InlineFrameProcessor implements FrameProcessor {
   new(int frameSize) : _assembler = Pcm16FrameAssembler(frameSize: frameSize);
 
   final Pcm16FrameAssembler _assembler;
-  final StreamController<Float32List> _frames = .new();
+  final _frames = StreamController<Float32List>();
 
   @override
   Stream<Float32List> get frames => _frames.stream;

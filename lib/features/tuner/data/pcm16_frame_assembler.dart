@@ -12,8 +12,8 @@ final class Pcm16FrameAssembler {
   /// Number of samples in each emitted frame.
   final int frameSize;
 
-  Float32List _frame = Float32List(0);
-  int _offset = 0;
+  var _frame = Float32List(0);
+  var _offset = 0;
   int? _pendingLowByte;
 
   /// Adds [bytes] and returns every frame completed by this chunk.

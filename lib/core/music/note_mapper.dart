@@ -14,7 +14,7 @@ const int kMaxMidiNote = 108;
 /// Deviation in cents still treated as in tune by the gauge.
 const double kInTuneCents = 3.0;
 
-const List<String> _noteNames = <String>[
+const _noteNames = <String>[
   'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B', //
 ];
 

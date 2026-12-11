@@ -35,7 +35,7 @@ final class PitchDetector {
 
   /// Boundary notes are kept within this many cents of the nominal range, so
   /// one-lag quantization does not drop C1 or C8.
-  static const double _rangeToleranceCents = 2.0;
+  static const _rangeToleranceCents = 2.0;
 
   /// Minimum number of samples needed to observe two periods at [minFrequency].
   int get minimumSamples => (sampleRate / minFrequency * 2).ceil();

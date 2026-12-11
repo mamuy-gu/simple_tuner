@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:simple_tuner/core/dsp/pitch_detector.dart';
 import 'package:simple_tuner/core/music/note_mapper.dart';
 
-const double _sampleRate = 44100;
-const int _bufferSize = 4096;
-const PitchDetector _detector = PitchDetector();
+const _sampleRate = 44100.0;
+const _bufferSize = 4096;
+const _detector = PitchDetector();
 
 Float32List _sine(
   double hz, {

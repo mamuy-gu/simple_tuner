@@ -81,6 +81,12 @@ Use dot shorthands when the context type is known: enum values (`id: .chromatic`
 member belongs to another type (`Icons.add`, `Isolate.immediate`) or there is no
 context type.
 
+Fields with an initializer let inference name the type: `var _counter = 0;`,
+`final _responses = ReceivePort();`, `const _detector = PitchDetector();`. Keep
+explicit types for fields without an initializer and for public API. When the
+field type was the context for a dot shorthand, spell the type once in the
+initializer: `final _frames = StreamController<AudioFrame>.broadcast();`.
+
 ## MCP servers
 
 - `dart` — Dart and Flutter MCP server (`dart mcp-server`): analysis, runtime

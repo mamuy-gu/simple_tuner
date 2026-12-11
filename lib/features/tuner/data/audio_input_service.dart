@@ -58,13 +58,13 @@ final class AudioInputService {
   final AudioRecorder _recorder;
   final int _frameSize;
   final int _requestedSampleRate;
-  final StreamController<AudioFrame> _frames = .broadcast();
+  final _frames = StreamController<AudioFrame>.broadcast();
 
   int _sampleRate;
   FrameProcessor? _processor;
   StreamSubscription<Uint8List>? _subscription;
   StreamSubscription<Float32List>? _processorSubscription;
-  bool _recorderStarted = false;
+  var _recorderStarted = false;
 
   /// Normalized frames of `frameSize` samples each.
   Stream<AudioFrame> get frames => _frames.stream;
