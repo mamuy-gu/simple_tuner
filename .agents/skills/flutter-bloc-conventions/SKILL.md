@@ -7,8 +7,9 @@ metadata:
 
 # flutter_bloc conventions and lints
 
-Pair with the `bloc-cubit` skill: that one covers API usage and lifecycle, this
-one covers names and the official linter.
+Pair with the `bloc-cubit` skill for API usage and lifecycle, and with
+`flutter-bloc-architecture` for state design, boundaries, concurrency and
+testing. This skill covers names and the official linter.
 
 ## Names
 

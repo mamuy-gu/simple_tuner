@@ -11,7 +11,8 @@ metadata:
 # simple_tuner conventions
 
 Pair with `effective-dart`, `dart-modern-features`, `dart-dot-shorthands`,
-`flutter-bloc-conventions` and `material-3`.
+`flutter-bloc-conventions`, `flutter-bloc-architecture`, `bloc-cubit` and
+`material-3`.
 
 ## Formatting
 
@@ -37,11 +38,15 @@ Dart 3.14. Do not import `eta_lints` or `flutter_lints`.
 
 ## Bloc
 
+Naming follows `flutter-bloc-conventions`; state boundaries, dependencies,
+lifecycle and tests follow `flutter-bloc-architecture`.
+
 Events are `Tuner` + past tense: `TunerStarted`, `TunerStopped`,
 `TunerPresetSelected`, `TunerStringSelected`, `TunerPitchUpdated`.
 
 States stay as specified by the task: `TunerInitial`, `TunerPermissionDenied`,
-`TunerListening`, `TunerError`.
+`TunerListening`, `TunerError`. They are mutually exclusive, so this feature
+uses sealed states instead of a single status class.
 
 ## Language and UI
 
