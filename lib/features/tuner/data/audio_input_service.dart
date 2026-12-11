@@ -1,0 +1,188 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:record/record.dart';
+
+import 'frame_processor.dart';
+import 'frame_processor_base.dart';
+
+/// Result of a microphone permission request.
+enum MicrophonePermission {
+  /// Access is granted.
+  granted,
+
+  /// Access was denied but can be requested again.
+  denied,
+
+  /// The user must enable access in the system settings.
+  permanentlyDenied,
+}
+
+/// One captured frame and the sample rate reported by the platform.
+typedef AudioFrame = ({Float32List samples, int sampleRate});
+
+/// Thrown when the microphone cannot be started.
+final class AudioInputException implements Exception {
+  const new(
+    this.message, {
+    this.permissionDenied = false,
+    this.permanentlyDenied = false,
+  });
+
+  /// Human readable reason.
+  final String message;
+
+  /// Whether the failure is caused by a missing permission.
+  final bool permissionDenied;
+
+  /// Whether the user must grant the permission in the system settings.
+  final bool permanentlyDenied;
+
+  @override
+  String toString() => message;
+}
+
+/// Captures microphone audio as normalized 32-bit float frames.
+///
+/// On web, call [start] or [requestPermission] from a user gesture: the browser
+/// opens the microphone prompt only inside that call stack.
+final class AudioInputService {
+  new({
+    AudioRecorder? recorder,
+    this._frameSize = 4096,
+    this._requestedSampleRate = 44100,
+  }) : _recorder = recorder ?? AudioRecorder(),
+       _sampleRate = _requestedSampleRate;
+
+  final AudioRecorder _recorder;
+  final int _frameSize;
+  final int _requestedSampleRate;
+  final StreamController<AudioFrame> _frames = StreamController<AudioFrame>.broadcast();
+
+  int _sampleRate;
+  FrameProcessor? _processor;
+  StreamSubscription<Uint8List>? _subscription;
+  StreamSubscription<Float32List>? _processorSubscription;
+  bool _recorderStarted = false;
+
+  /// Normalized frames of `frameSize` samples each.
+  Stream<AudioFrame> get frames => _frames.stream;
+
+  /// Sample rate currently reported by the platform.
+  int get sampleRate => _sampleRate;
+
+  /// Whether capture is running.
+  bool get isRunning => _recorderStarted;
+
+  /// Requests microphone access.
+  Future<MicrophonePermission> requestPermission() async {
+    if (kIsWeb) {
+      try {
+        final granted = await _recorder.hasPermission();
+        return granted ? MicrophonePermission.granted : MicrophonePermission.denied;
+      } on Object {
+        return MicrophonePermission.denied;
+      }
+    }
+
+    final status = await Permission.microphone.status;
+    if (status.isGranted) {
+      return MicrophonePermission.granted;
+    }
+    if (status.isPermanentlyDenied || status.isRestricted) {
+      return MicrophonePermission.permanentlyDenied;
+    }
+
+    final requested = await Permission.microphone.request();
+    if (requested.isGranted) {
+      return MicrophonePermission.granted;
+    }
+    if (requested.isPermanentlyDenied || requested.isRestricted) {
+      return MicrophonePermission.permanentlyDenied;
+    }
+    return MicrophonePermission.denied;
+  }
+
+  /// Starts capture. Must be called from a user gesture on web.
+  Future<void> start() async {
+    if (_recorderStarted) {
+      return;
+    }
+
+    final permission = await requestPermission();
+    if (permission != MicrophonePermission.granted) {
+      throw AudioInputException(
+        'Microphone permission is not granted',
+        permissionDenied: true,
+        permanentlyDenied: permission == MicrophonePermission.permanentlyDenied,
+      );
+    }
+
+    final processor = createFrameProcessor(frameSize: _frameSize);
+    _processor = processor;
+    try {
+      await _recorder.setOnConfigChanged(_onConfigChanged);
+      await processor.start();
+      _processorSubscription = processor.frames.listen((samples) {
+        _frames.add((samples: samples, sampleRate: _sampleRate));
+      });
+
+      final stream = await _recorder.startStream(
+        RecordConfig(
+          encoder: AudioEncoder.pcm16bits,
+          sampleRate: _requestedSampleRate,
+          numChannels: 1,
+          streamBufferSize: _frameSize,
+        ),
+      );
+      _recorderStarted = true;
+      _subscription = stream.listen(
+        processor.add,
+        onError: _onStreamError,
+        cancelOnError: false,
+      );
+    } on Object catch (error) {
+      await _cleanup();
+      throw AudioInputException('Failed to start microphone: $error');
+    }
+  }
+
+  /// Stops capture and releases the worker.
+  Future<void> stop() => _cleanup();
+
+  /// Stops capture and disposes the recorder.
+  Future<void> dispose() async {
+    await _cleanup();
+    await _recorder.dispose();
+    await _frames.close();
+  }
+
+  Future<void> _cleanup() async {
+    await _subscription?.cancel();
+    _subscription = null;
+    await _processorSubscription?.cancel();
+    _processorSubscription = null;
+
+    try {
+      if (_recorderStarted) {
+        _recorderStarted = false;
+        await _recorder.stop();
+      }
+    } finally {
+      await _processor?.dispose();
+      _processor = null;
+      await _recorder.setOnConfigChanged(null);
+    }
+  }
+
+  void _onConfigChanged(RecordConfig config) {
+    if (config.sampleRate > 0) {
+      _sampleRate = config.sampleRate;
+    }
+  }
+
+  void _onStreamError(Object error, StackTrace stackTrace) {
+    _frames.addError(error, stackTrace);
+  }
+}
