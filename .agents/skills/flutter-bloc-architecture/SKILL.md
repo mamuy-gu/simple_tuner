@@ -97,7 +97,8 @@ Rules that apply to both shapes:
 - A bloc may own timers and subscriptions, but it must cancel them in
   `close()`.
 - Do not over-layer a small feature. Pure input-to-domain calculations may stay
-  in the bloc; only I/O and DTO mapping must move out.
+  in the bloc, and an event handler may call an injected service. Data access
+  and DTO mapping still belong outside the bloc.
 
 ## Lifecycle
 
