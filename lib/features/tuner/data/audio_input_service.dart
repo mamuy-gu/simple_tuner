@@ -58,7 +58,7 @@ final class AudioInputService {
   final AudioRecorder _recorder;
   final int _frameSize;
   final int _requestedSampleRate;
-  final StreamController<AudioFrame> _frames = StreamController<AudioFrame>.broadcast();
+  final StreamController<AudioFrame> _frames = .broadcast();
 
   int _sampleRate;
   FrameProcessor? _processor;
@@ -80,28 +80,28 @@ final class AudioInputService {
     if (kIsWeb) {
       try {
         final granted = await _recorder.hasPermission();
-        return granted ? MicrophonePermission.granted : MicrophonePermission.denied;
+        return granted ? .granted : .denied;
       } on Object {
-        return MicrophonePermission.denied;
+        return .denied;
       }
     }
 
     final status = await Permission.microphone.status;
     if (status.isGranted) {
-      return MicrophonePermission.granted;
+      return .granted;
     }
     if (status.isPermanentlyDenied || status.isRestricted) {
-      return MicrophonePermission.permanentlyDenied;
+      return .permanentlyDenied;
     }
 
     final requested = await Permission.microphone.request();
     if (requested.isGranted) {
-      return MicrophonePermission.granted;
+      return .granted;
     }
     if (requested.isPermanentlyDenied || requested.isRestricted) {
-      return MicrophonePermission.permanentlyDenied;
+      return .permanentlyDenied;
     }
-    return MicrophonePermission.denied;
+    return .denied;
   }
 
   /// Starts capture. Must be called from a user gesture on web.
@@ -111,11 +111,11 @@ final class AudioInputService {
     }
 
     final permission = await requestPermission();
-    if (permission != MicrophonePermission.granted) {
+    if (permission != .granted) {
       throw AudioInputException(
         'Microphone permission is not granted',
         permissionDenied: true,
-        permanentlyDenied: permission == MicrophonePermission.permanentlyDenied,
+        permanentlyDenied: permission == .permanentlyDenied,
       );
     }
 
@@ -130,7 +130,7 @@ final class AudioInputService {
 
       final stream = await _recorder.startStream(
         RecordConfig(
-          encoder: AudioEncoder.pcm16bits,
+          encoder: .pcm16bits,
           sampleRate: _requestedSampleRate,
           numChannels: 1,
           streamBufferSize: _frameSize,

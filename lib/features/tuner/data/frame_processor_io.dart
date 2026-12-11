@@ -11,7 +11,7 @@ final class _IsolateFrameProcessor implements FrameProcessor {
   new(this._frameSize);
 
   final int _frameSize;
-  final StreamController<Float32List> _frames = StreamController<Float32List>();
+  final StreamController<Float32List> _frames = .new();
   final ReceivePort _responses = ReceivePort();
   final Completer<SendPort> _ready = Completer<SendPort>();
   Isolate? _isolate;

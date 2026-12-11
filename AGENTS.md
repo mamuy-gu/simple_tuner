@@ -75,6 +75,12 @@ The lint set is self-contained: it is a copy of `eta_lints` from
 `etalon_mobile`, adjusted for Dart 3.14. Do not import `eta_lints` or
 `flutter_lints`; `flutter_lints` is no longer a dependency.
 
+Use dot shorthands when the context type is known: enum values (`id: .chromatic`,
+`presetsFor(.guitar)`) and named constructors (`colorScheme: .fromSeed(...)`,
+`StreamController<AudioFrame> _frames = .broadcast();`). Skip them when the
+member belongs to another type (`Icons.add`, `Isolate.immediate`) or there is no
+context type.
+
 ## MCP servers
 
 - `dart` — Dart and Flutter MCP server (`dart mcp-server`): analysis, runtime

@@ -47,35 +47,35 @@ final class TuningPreset {
 
 /// Built-in presets in picker order.
 const List<TuningPreset> kTuningPresets = <TuningPreset>[
-  TuningPreset(id: TuningId.chromatic, title: 'Хроматический', instrument: Instrument.chromatic, openStrings: <int>[]),
+  TuningPreset(id: .chromatic, title: 'Хроматический', instrument: .chromatic, openStrings: <int>[]),
   TuningPreset(
-    id: TuningId.guitarStandard,
+    id: .guitarStandard,
     title: 'Стандартный',
-    instrument: Instrument.guitar,
+    instrument: .guitar,
     openStrings: <int>[40, 45, 50, 55, 59, 64], // E2 A2 D3 G3 B3 E4
   ),
   TuningPreset(
-    id: TuningId.guitarDropD,
+    id: .guitarDropD,
     title: 'Drop D',
-    instrument: Instrument.guitar,
+    instrument: .guitar,
     openStrings: <int>[38, 45, 50, 55, 59, 64], // D2 A2 D3 G3 B3 E4
   ),
   TuningPreset(
-    id: TuningId.guitarDropC,
+    id: .guitarDropC,
     title: 'Drop C',
-    instrument: Instrument.guitar,
+    instrument: .guitar,
     openStrings: <int>[36, 43, 48, 53, 57, 62], // C2 G2 C3 F3 A3 D4
   ),
   TuningPreset(
-    id: TuningId.bassStandard,
+    id: .bassStandard,
     title: 'Стандартный',
-    instrument: Instrument.bass,
+    instrument: .bass,
     openStrings: <int>[28, 33, 38, 43], // E1 A1 D2 G2
   ),
   TuningPreset(
-    id: TuningId.ukuleleStandard,
+    id: .ukuleleStandard,
     title: 'Стандартный GCEA',
-    instrument: Instrument.ukulele,
+    instrument: .ukulele,
     openStrings: <int>[67, 60, 64, 69], // G4 C4 E4 A4
   ),
 ];
