@@ -2,7 +2,7 @@
 name: simple-tuner-conventions
 description: >-
   Project-specific rules for simple_tuner: FVM commands, lint configuration,
-  Bloc events and states, and Russian UI text. Use when working in this
+  Bloc startup lifecycle, and Russian UI text. Use when working in this
   repository; reusable Dart and Flutter rules live in the general skills.
 metadata:
   source: local
@@ -31,21 +31,13 @@ Dart 3.14. Do not import `eta_lints` or `flutter_lints`.
 
 ## Bloc
 
-Naming follows `flutter-bloc-conventions`; state boundaries, dependencies,
-lifecycle and tests follow `flutter-bloc-architecture`; widget subscriptions and
-rebuild scope follow `flutter-bloc-ui-performance`.
+Follow `flutter-bloc-conventions`, `flutter-bloc-architecture` and
+`flutter-bloc-ui-performance`.
 
-Events are `Tuner` + past tense: `TunerStarted`, `TunerPresetSelected`,
-`TunerStringSelected`, `TunerNoiseSuppressionToggled`, `TunerPitchUpdated`.
-The app adds `TunerStarted` automatically at startup; listening continues until
-the BLoC closes.
-
-States are sealed and mutually exclusive: `TunerInitial`,
-`TunerPermissionDenied`, `TunerListening`, `TunerError`.
+`TunerStarted` is added automatically in `main.dart`; the BLoC listens
+continuously until it is closed. There is no manual start/stop action.
 
 ## Language and UI
 
 - Code, comments and commit messages are English; user-facing text is Russian.
 - Material Design 3, dark theme. Consult `material-3` before building screens.
-- Use `flutter-layout-spacing`: `Column`/`Row`/`Wrap` spacing instead of
-  `SizedBox` gaps, and `Padding` for edges.
