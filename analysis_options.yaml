@@ -1,5 +1,10 @@
 # Self-contained lint set copied from eta_lints (etalon_mobile) and adjusted
 # for Dart 3.14: removed rules that were removed or deprecated in the SDK.
+#
+# `bloc:` rules are not analyzer lints: they are read by `bloc lint` from
+# `bloc_tools` and ignored by `dart analyze` / `flutter analyze`.
+include: package:bloc_lint/recommended.yaml
+
 formatter:
   page_width: 120
   # Dart 3.14 accepts only `automate` or `preserve`. `preserve` keeps manual
