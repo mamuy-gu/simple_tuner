@@ -12,27 +12,21 @@ metadata:
 # Flutter BLoC architecture
 
 This skill covers structure, state design, lifecycle and testing. It does not
-redefine event or state names: follow the naming and lint conventions of the
-project. For API usage and disposal rules see `bloc-cubit`. For widget-level
-subscriptions and rebuild scoping see `flutter-bloc-ui-performance`; for class
-member order see `dart-class-member-order`.
+redefine event or state names: follow `flutter-bloc-conventions`. For
+widget-level subscriptions and rebuild scoping see
+`flutter-bloc-ui-performance`; for class member order see
+`dart-class-member-order`.
 
 ## State shape
 
-Choose **one state class with a status enum and `copyWith`** when:
+Prefer **one state class with a status enum and `copyWith`**. It is the default:
+most screens update several independent parts, keep old data visible while new
+data loads, and need a form or a list to survive a refresh or an error.
 
-- several independent parts of the screen update separately;
-- a form or a list must survive a refresh or an error;
-- old data stays visible while new data loads.
-
-Choose **sealed subclasses** when:
-
-- only one branch can be true at a time;
-- branches carry different data;
-- the UI replaces whole sections instead of updating fields.
-
-Both approaches are valid. Pick one per feature and do not mix them just to
-avoid a migration.
+Reach for **sealed subclasses** only when the branches are mutually exclusive
+and carry genuinely different data, so a nullable field or a status enum cannot
+express them. When in doubt, keep one state class and add a status value. Pick
+one shape per feature and do not mix them just to avoid a migration.
 
 ```dart
 enum CatalogStatus { initial, loading, success, failure }
@@ -81,6 +75,23 @@ Rules that apply to both shapes:
   locales. Store an error code or a typed failure and format it in the UI. A
   ready-made message is acceptable for a single-locale app.
 
+## Bloc or Cubit
+
+Both map inputs to state. Pick by the shape of the flow, not by habit.
+
+- **Cubit** for simple, direct updates: a method call emits the next state, there
+  are no meaningful events, and the feature is local and low complexity (toggles,
+  filters, form flags, theme mode). Public methods stay `void`; callers read the
+  result from `state`.
+- **Bloc** when user actions deserve explicit events, the flow has
+  loading/success/failure transitions, or the logic benefits from a state machine
+  (auth, pagination, checkout, sync, multi-step workflows).
+- Do not use a Bloc for trivial widget-local state; keep it in the widget or lift
+  it to a Cubit.
+
+Dependencies: a Flutter app needs only `flutter_bloc` (it pulls in `bloc`); a
+Dart-only library uses `bloc` alone. Do not add both to one app.
+
 ## Boundaries
 
 - A bloc or cubit maps inputs to states. Network, database, cache and DTO
@@ -91,9 +102,6 @@ Rules that apply to both shapes:
   coordinate the two in the UI with `BlocListener`.
 - Never pass `BuildContext` to a bloc, cubit, event or state. Navigation,
   snackbars and dialogs are UI responsibilities.
-- Public API: a `Bloc` accepts events through `add(event)` only. A `Cubit`
-  exposes `void` methods, and callers read the result from `state`. Do not add
-  public helper methods to a bloc.
 - Keep one bloc per feature responsibility. A bloc that owns the whole app is
   harder to test and impossible to dispose with a screen.
 - A bloc may own timers and subscriptions, but it must cancel them in
@@ -110,14 +118,8 @@ Rules that apply to both shapes:
   so `BlocProvider` closes them when the screen leaves the tree.
 - A bloc created manually is closed manually. A bloc owned by `BlocProvider` is
   never closed by the widget.
-- Use `BlocBuilder` for rendering, `BlocListener` for one-shot side effects,
-  `BlocConsumer` only when both are needed, and `BlocSelector` when a single
-  field drives the rebuild.
-- Narrow rebuilds and listeners with `buildWhen` and `listenWhen` instead of
-  splitting one state into several blocs.
-- Do not encode navigation or snackbars as permanent state flags. Use
-  `BlocListener` for one-shot effects. If a flag is unavoidable, reset it after
-  handling.
+- Widget subscriptions, narrowing and one-shot side effects follow
+  `flutter-bloc-ui-performance`.
 
 ## Concurrency
 
@@ -181,8 +183,8 @@ blocTest<LoginBloc, LoginState>(
 
 ## Review checklist
 
-- [ ] State shape matches the screen: one mutable state or mutually exclusive
-      sealed states.
+- [ ] One state class with a status enum by default; sealed only when branches
+      carry genuinely different data.
 - [ ] All fields are `final` and equality includes every field.
 - [ ] No `BuildContext`, controllers or subscriptions in state.
 - [ ] I/O lives outside the bloc; dependencies are injected.

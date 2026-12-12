@@ -1,13 +1,5 @@
 {
   "skills": {
-    "bloc-cubit": {
-      "commit": "67dcbeb2eb42c808549f08397920ad58be7c2206",
-      "computedHash": "dd206a16a1402c47938cdf85d161245a0ccaca38ae59a874d72f0692bbc614b8",
-      "installMode": "copy",
-      "skillPath": "content/flutter/skills/state-management/bloc-cubit/SKILL.md",
-      "source": "andrewyng/context-hub",
-      "sourceType": "github"
-    },
     "dart-add-unit-test": {
       "commit": "f8b0bb938461e87c0fd0bd440f9777b7febc6c76",
       "computedHash": "3679f62a634142d81a9f5754eae20356d5fc471e5957e35e18239801bf7a471c",

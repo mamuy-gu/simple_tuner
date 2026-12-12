@@ -44,7 +44,9 @@ widget subscriptions.
 - `BlocSelector<Bloc, State, Selected>` is the explicit equivalent. It works
   without a context extension and creates its own isolated element.
 - `BlocBuilder<Bloc, State>` is for the state itself or for a view that needs
-  most of it. Add `buildWhen` only when equality is not enough.
+  most of it. `buildWhen` is extra narrowing on an already small widget, not a
+  replacement for moving the builder down the tree; add it only when equality is
+  not enough.
 - `BlocListener<Bloc, State>` is for navigation, snackbars and dialogs. Add
   `listenWhen` when the effect belongs to one transition, not to every state.
 - `BlocConsumer` combines both; keep the rendering in `builder` and the effect
