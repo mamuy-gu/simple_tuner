@@ -13,8 +13,6 @@ import 'tuner_bloc/tuner_event.dart';
 import 'tuner_bloc/tuner_state.dart';
 import 'widgets/arc_needle_gauge.dart';
 
-bool _isInTune(TunerState state) => state is TunerListening && state.isInTune;
-
 /// Single-screen tuner UI.
 class TunerScreen extends StatelessWidget {
   const new({super.key});
@@ -22,7 +20,7 @@ class TunerScreen extends StatelessWidget {
   void _retryAfterFailure(BuildContext context) {
     final bloc = context.read<TunerBloc>();
     final state = bloc.state;
-    if (state is TunerPermissionDenied || state is TunerError) {
+    if (state.status == TunerStatus.permissionDenied || state.status == TunerStatus.error) {
       bloc.add(const TunerStarted());
     }
   }
@@ -69,7 +67,7 @@ class TunerScreen extends StatelessWidget {
                   BlocSelector<TunerBloc, TunerState, ({bool enabled, bool isStarting})>(
                     selector: (state) => (
                       enabled: state.noiseSuppressionEnabled,
-                      isStarting: state is TunerInitial && state.isStarting,
+                      isStarting: state.isStarting,
                     ),
                     builder: (context, selection) => MergeSemantics(
                       child: Row(
@@ -92,11 +90,10 @@ class TunerScreen extends StatelessWidget {
                   ),
                   BlocSelector<TunerBloc, TunerState, ({double? cents, bool isInTune, bool hasSignal})>(
                     selector: (state) {
-                      final listening = state is TunerListening ? state : null;
-                      final cents = listening?.smoothedCents;
+                      final cents = state.isListening ? state.smoothedCents : null;
                       return (
                         cents: cents,
-                        isInTune: listening?.isInTune ?? false,
+                        isInTune: state.isInTune,
                         hasSignal: cents != null,
                       );
                     },
@@ -111,7 +108,7 @@ class TunerScreen extends StatelessWidget {
                   ),
                   if (!kIsWeb)
                     BlocSelector<TunerBloc, TunerState, bool>(
-                      selector: (state) => state is TunerPermissionDenied,
+                      selector: (state) => state.status == TunerStatus.permissionDenied,
                       builder: (context, isDenied) => isDenied
                           ? OutlinedButton.icon(
                               onPressed: () => unawaited(openAppSettings()),
@@ -129,7 +126,7 @@ class TunerScreen extends StatelessWidget {
     );
 
     return BlocListener<TunerBloc, TunerState>(
-      listenWhen: (previous, current) => _isInTune(current) && !_isInTune(previous),
+      listenWhen: (previous, current) => current.isInTune && !previous.isInTune,
       listener: (context, state) => unawaited(HapticFeedback.lightImpact()),
       child: Listener(
         behavior: HitTestBehavior.translucent,
@@ -245,50 +242,49 @@ class _ReadoutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = state;
-    final listening = current is TunerListening ? current : null;
-    final reading = listening?.reading;
-    final cents = listening?.smoothedCents;
+    final reading = current.reading;
+    final cents = current.smoothedCents;
 
     return Card(
       child: Padding(
         padding: const .all(16.0),
-        child: switch (current) {
-          TunerInitial(isStarting: true) => const _StatusMessage(
+        child: switch (current.status) {
+          TunerStatus.initial => const _StatusMessage(
+            icon: Icons.mic_none,
+            title: 'Микрофон включается...',
+            body: 'Запрашиваем доступ к микрофону.',
+          ),
+          TunerStatus.starting => const _StatusMessage(
             icon: Icons.hourglass_top,
             title: 'Запуск микрофона...',
             body: 'Разрешите доступ, если браузер или система его запросят.',
             trailing: CircularProgressIndicator(),
           ),
-          TunerInitial() => const _StatusMessage(
-            icon: Icons.mic_none,
-            title: 'Микрофон включается...',
-            body: 'Запрашиваем доступ к микрофону.',
-          ),
-          TunerPermissionDenied(permanentlyDenied: final permanentlyDenied) => _StatusMessage(
+          TunerStatus.permissionDenied => _StatusMessage(
             icon: Icons.mic_off,
             title: 'Нет доступа к микрофону',
-            body: permanentlyDenied
+            body: current.permanentlyDenied
                 ? kIsWeb
                       ? 'Разрешите доступ в настройках браузера.'
                       : 'Разрешите доступ в настройках приложения.'
                 : 'Коснитесь экрана, чтобы запросить доступ к микрофону.',
           ),
-          TunerError(message: final message) => _StatusMessage(
+          TunerStatus.error => _StatusMessage(
             icon: Icons.error_outline,
             title: 'Ошибка',
-            body: '$message. Коснитесь экрана, чтобы повторить.',
+            body: '${current.errorMessage ?? 'Неизвестная ошибка'}. Коснитесь экрана, чтобы повторить.',
           ),
-          TunerListening() when reading == null => const _StatusMessage(
+          TunerStatus.listening when reading == null => const _StatusMessage(
             icon: Icons.graphic_eq,
             title: 'Слушаю...',
             body: 'Поднесите инструмент к микрофону и сыграйте струну.',
           ),
-          TunerListening() => _NoteReadout(
+          TunerStatus.listening => _NoteReadout(
             reading: reading!,
             cents: cents ?? reading.cents,
-            isInTune: listening?.isInTune ?? false,
-            activeStringLabel: listening?.activeStringLabel,
-            isAutoString: listening?.isAutoString ?? true,
+            isInTune: current.isInTune,
+            activeStringLabel: current.activeStringLabel,
+            isAutoString: current.isAutoString,
           ),
         },
       ),

@@ -19,7 +19,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     required this._audio,
     required this._createAnalyzer,
     TuningPreset? initialPreset,
-  }) : super(TunerInitial(preset: initialPreset ?? kTuningPresets.first)) {
+  }) : super(TunerState(preset: initialPreset ?? kTuningPresets.first)) {
     on<TunerStarted>(_onStart);
     on<TunerPresetSelected>(_onTunerPresetSelected);
     on<TunerStringSelected>(_onTunerStringSelected);
@@ -47,32 +47,26 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     TunerStarted event,
     Emitter<TunerState> emit,
   ) async {
-    if (_isStarting || state is TunerListening) {
+    if (_isStarting || state.isListening) {
       return;
     }
 
     _isStarting = true;
-    final preset = state.preset;
-    final selectedStringIndex = state.selectedStringIndex;
-    final noiseSuppressionEnabled = state.noiseSuppressionEnabled;
+    final base = state;
     emit(
-      TunerInitial(
-        preset: preset,
-        selectedStringIndex: selectedStringIndex,
-        noiseSuppressionEnabled: noiseSuppressionEnabled,
-        isStarting: true,
+      base.copyWith(
+        status: TunerStatus.starting,
+        errorMessage: null,
       ),
     );
 
     try {
-      await _audio.setNoiseSuppression(noiseSuppressionEnabled);
+      await _audio.setNoiseSuppression(base.noiseSuppressionEnabled);
       final permission = await _audio.requestPermission();
       if (permission != .granted) {
         emit(
-          TunerPermissionDenied(
-            preset: preset,
-            selectedStringIndex: selectedStringIndex,
-            noiseSuppressionEnabled: noiseSuppressionEnabled,
+          base.copyWith(
+            status: TunerStatus.permissionDenied,
             permanentlyDenied: permission == .permanentlyDenied,
           ),
         );
@@ -96,41 +90,38 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       _smoothedCents = null;
       _lastSmoothingKey = null;
       emit(
-        TunerListening(
-          preset: preset,
-          selectedStringIndex: selectedStringIndex,
-          noiseSuppressionEnabled: noiseSuppressionEnabled,
+        base.copyWith(
+          status: TunerStatus.listening,
+          permanentlyDenied: false,
+          errorMessage: null,
+          reading: null,
+          smoothedCents: null,
+          activeStringIndex: null,
         ),
       );
     } on AudioInputException catch (error) {
       await _teardown();
       if (error.permissionDenied) {
         emit(
-          TunerPermissionDenied(
-            preset: preset,
-            selectedStringIndex: selectedStringIndex,
-            noiseSuppressionEnabled: noiseSuppressionEnabled,
+          base.copyWith(
+            status: TunerStatus.permissionDenied,
             permanentlyDenied: error.permanentlyDenied,
           ),
         );
       } else {
         emit(
-          TunerError(
-            preset: preset,
-            selectedStringIndex: selectedStringIndex,
-            noiseSuppressionEnabled: noiseSuppressionEnabled,
-            message: 'Не удалось запустить микрофон',
+          base.copyWith(
+            status: TunerStatus.error,
+            errorMessage: 'Не удалось запустить микрофон',
           ),
         );
       }
     } on Object {
       await _teardown();
       emit(
-        TunerError(
-          preset: preset,
-          selectedStringIndex: selectedStringIndex,
-          noiseSuppressionEnabled: noiseSuppressionEnabled,
-          message: 'Не удалось запустить микрофон',
+        base.copyWith(
+          status: TunerStatus.error,
+          errorMessage: 'Не удалось запустить микрофон',
         ),
       );
     } finally {
@@ -156,7 +147,14 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
 
     _smoothedCents = null;
     _lastSmoothingKey = null;
-    emit(_stateWithPreset(state, preset));
+    emit(
+      state.copyWith(
+        preset: preset,
+        reading: null,
+        smoothedCents: null,
+        activeStringIndex: null,
+      ),
+    );
   }
 
   void _onTunerStringSelected(
@@ -175,7 +173,14 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
 
     _smoothedCents = null;
     _lastSmoothingKey = null;
-    emit(_stateWithString(state, index));
+    emit(
+      state.copyWith(
+        selectedStringIndex: index,
+        reading: null,
+        smoothedCents: null,
+        activeStringIndex: null,
+      ),
+    );
   }
 
   Future<void> _onNoiseSuppressionToggled(
@@ -187,10 +192,16 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     }
 
     _isChangingNoiseSuppression = true;
-    final current = state;
     _smoothedCents = null;
     _lastSmoothingKey = null;
-    emit(_stateWithNoiseSuppression(current, event.enabled));
+    emit(
+      state.copyWith(
+        noiseSuppressionEnabled: event.enabled,
+        reading: null,
+        smoothedCents: null,
+        activeStringIndex: null,
+      ),
+    );
 
     try {
       await _audio.setNoiseSuppression(event.enabled);
@@ -198,13 +209,11 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       if (isClosed) {
         return;
       }
-      final failed = state;
       emit(
-        TunerError(
-          preset: failed.preset,
-          selectedStringIndex: failed.selectedStringIndex,
+        state.copyWith(
+          status: TunerStatus.error,
           noiseSuppressionEnabled: event.enabled,
-          message: 'Не удалось переключить шумоподавление',
+          errorMessage: 'Не удалось переключить шумоподавление',
         ),
       );
       await _teardown();
@@ -218,7 +227,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     Emitter<TunerState> emit,
   ) {
     final current = state;
-    if (current is! TunerListening) {
+    if (!current.isListening) {
       return;
     }
 
@@ -227,10 +236,10 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       _smoothedCents = null;
       _lastSmoothingKey = null;
       emit(
-        TunerListening(
-          preset: current.preset,
-          selectedStringIndex: current.selectedStringIndex,
-          noiseSuppressionEnabled: current.noiseSuppressionEnabled,
+        current.copyWith(
+          reading: null,
+          smoothedCents: null,
+          activeStringIndex: null,
         ),
       );
       return;
@@ -251,10 +260,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     _smoothedCents = smoothed;
 
     emit(
-      TunerListening(
-        preset: current.preset,
-        selectedStringIndex: current.selectedStringIndex,
-        noiseSuppressionEnabled: current.noiseSuppressionEnabled,
+      current.copyWith(
         reading: reading,
         smoothedCents: smoothed,
         activeStringIndex: activeStringIndex,
@@ -263,7 +269,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
   }
 
   int? _resolveStringIndex(
-    TunerListening current,
+    TunerState current,
     PitchReading reading,
   ) {
     final openStrings = current.preset.openStrings;
@@ -295,7 +301,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     Object error,
     StackTrace stackTrace,
   ) {
-    if (state is! TunerListening) {
+    if (!state.isListening) {
       return;
     }
     add(const _TunerFailed('Ошибка аудиопотока'));
@@ -306,17 +312,18 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     Emitter<TunerState> emit,
   ) async {
     final current = state;
-    if (current is! TunerListening) {
+    if (!current.isListening) {
       return;
     }
 
     await _teardown();
     emit(
-      TunerError(
-        preset: current.preset,
-        selectedStringIndex: current.selectedStringIndex,
-        noiseSuppressionEnabled: current.noiseSuppressionEnabled,
-        message: event.message,
+      current.copyWith(
+        status: TunerStatus.error,
+        errorMessage: event.message,
+        reading: null,
+        smoothedCents: null,
+        activeStringIndex: null,
       ),
     );
   }
@@ -337,89 +344,6 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       await analyzer?.dispose();
     }
   }
-
-  TunerState _stateWithPreset(
-    TunerState current,
-    TuningPreset preset,
-  ) => switch (current) {
-    TunerInitial(isStarting: final isStarting) => TunerInitial(
-      preset: preset,
-      noiseSuppressionEnabled: current.noiseSuppressionEnabled,
-      isStarting: isStarting,
-    ),
-    TunerPermissionDenied(permanentlyDenied: final permanentlyDenied) => TunerPermissionDenied(
-      preset: preset,
-      noiseSuppressionEnabled: current.noiseSuppressionEnabled,
-      permanentlyDenied: permanentlyDenied,
-    ),
-    TunerError(message: final message) => TunerError(
-      preset: preset,
-      noiseSuppressionEnabled: current.noiseSuppressionEnabled,
-      message: message,
-    ),
-    TunerListening() => TunerListening(
-      preset: preset,
-      noiseSuppressionEnabled: current.noiseSuppressionEnabled,
-    ),
-  };
-
-  TunerState _stateWithString(
-    TunerState current,
-    int? index,
-  ) => switch (current) {
-    TunerInitial(isStarting: final isStarting) => TunerInitial(
-      preset: current.preset,
-      selectedStringIndex: index,
-      noiseSuppressionEnabled: current.noiseSuppressionEnabled,
-      isStarting: isStarting,
-    ),
-    TunerPermissionDenied(permanentlyDenied: final permanentlyDenied) => TunerPermissionDenied(
-      preset: current.preset,
-      selectedStringIndex: index,
-      noiseSuppressionEnabled: current.noiseSuppressionEnabled,
-      permanentlyDenied: permanentlyDenied,
-    ),
-    TunerError(message: final message) => TunerError(
-      preset: current.preset,
-      selectedStringIndex: index,
-      noiseSuppressionEnabled: current.noiseSuppressionEnabled,
-      message: message,
-    ),
-    TunerListening() => TunerListening(
-      preset: current.preset,
-      selectedStringIndex: index,
-      noiseSuppressionEnabled: current.noiseSuppressionEnabled,
-    ),
-  };
-
-  TunerState _stateWithNoiseSuppression(
-    TunerState current,
-    bool enabled,
-  ) => switch (current) {
-    TunerInitial(isStarting: final isStarting) => TunerInitial(
-      preset: current.preset,
-      selectedStringIndex: current.selectedStringIndex,
-      noiseSuppressionEnabled: enabled,
-      isStarting: isStarting,
-    ),
-    TunerPermissionDenied(permanentlyDenied: final permanentlyDenied) => TunerPermissionDenied(
-      preset: current.preset,
-      selectedStringIndex: current.selectedStringIndex,
-      noiseSuppressionEnabled: enabled,
-      permanentlyDenied: permanentlyDenied,
-    ),
-    TunerError(message: final message) => TunerError(
-      preset: current.preset,
-      selectedStringIndex: current.selectedStringIndex,
-      noiseSuppressionEnabled: enabled,
-      message: message,
-    ),
-    TunerListening() => TunerListening(
-      preset: current.preset,
-      selectedStringIndex: current.selectedStringIndex,
-      noiseSuppressionEnabled: enabled,
-    ),
-  };
 
   @override
   Future<void> close() async {

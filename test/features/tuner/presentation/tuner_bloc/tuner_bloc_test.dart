@@ -41,12 +41,16 @@ void main() {
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(const TunerStarted()),
       expect: () => [
-        isA<TunerInitial>().having(
-          (state) => state.isStarting,
-          'isStarting',
-          isTrue,
+        isA<TunerState>().having(
+          (state) => state.status,
+          'status',
+          TunerStatus.starting,
         ),
-        isA<TunerListening>(),
+        isA<TunerState>().having(
+          (state) => state.status,
+          'status',
+          TunerStatus.listening,
+        ),
       ],
       verify: (_) {
         expect(audio.startCalls, 1);
@@ -62,16 +66,14 @@ void main() {
       },
       act: (bloc) => bloc.add(const TunerStarted()),
       expect: () => [
-        isA<TunerInitial>().having(
-          (state) => state.isStarting,
-          'isStarting',
-          isTrue,
+        isA<TunerState>().having(
+          (state) => state.status,
+          'status',
+          TunerStatus.starting,
         ),
-        isA<TunerPermissionDenied>().having(
-          (state) => state.permanentlyDenied,
-          'permanentlyDenied',
-          isFalse,
-        ),
+        isA<TunerState>()
+            .having((state) => state.status, 'status', TunerStatus.permissionDenied)
+            .having((state) => state.permanentlyDenied, 'permanentlyDenied', isFalse),
       ],
       verify: (_) {
         expect(audio.startCalls, 0);
@@ -86,16 +88,14 @@ void main() {
       },
       act: (bloc) => bloc.add(const TunerStarted()),
       expect: () => [
-        isA<TunerInitial>().having(
-          (state) => state.isStarting,
-          'isStarting',
-          isTrue,
+        isA<TunerState>().having(
+          (state) => state.status,
+          'status',
+          TunerStatus.starting,
         ),
-        isA<TunerPermissionDenied>().having(
-          (state) => state.permanentlyDenied,
-          'permanentlyDenied',
-          isTrue,
-        ),
+        isA<TunerState>()
+            .having((state) => state.status, 'status', TunerStatus.permissionDenied)
+            .having((state) => state.permanentlyDenied, 'permanentlyDenied', isTrue),
       ],
     );
 
@@ -107,16 +107,14 @@ void main() {
       },
       act: (bloc) => bloc.add(const TunerStarted()),
       expect: () => [
-        isA<TunerInitial>().having(
-          (state) => state.isStarting,
-          'isStarting',
-          isTrue,
+        isA<TunerState>().having(
+          (state) => state.status,
+          'status',
+          TunerStatus.starting,
         ),
-        isA<TunerError>().having(
-          (state) => state.message,
-          'message',
-          'Не удалось запустить микрофон',
-        ),
+        isA<TunerState>()
+            .having((state) => state.status, 'status', TunerStatus.error)
+            .having((state) => state.errorMessage, 'errorMessage', 'Не удалось запустить микрофон'),
       ],
     );
 
@@ -132,16 +130,14 @@ void main() {
       },
       act: (bloc) => bloc.add(const TunerStarted()),
       expect: () => [
-        isA<TunerInitial>().having(
-          (state) => state.isStarting,
-          'isStarting',
-          isTrue,
+        isA<TunerState>().having(
+          (state) => state.status,
+          'status',
+          TunerStatus.starting,
         ),
-        isA<TunerPermissionDenied>().having(
-          (state) => state.permanentlyDenied,
-          'permanentlyDenied',
-          isTrue,
-        ),
+        isA<TunerState>()
+            .having((state) => state.status, 'status', TunerStatus.permissionDenied)
+            .having((state) => state.permanentlyDenied, 'permanentlyDenied', isTrue),
       ],
     );
   });
@@ -152,11 +148,9 @@ void main() {
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(const TunerNoiseSuppressionToggled(true)),
       expect: () => [
-        isA<TunerInitial>().having(
-          (state) => state.noiseSuppressionEnabled,
-          'noiseSuppressionEnabled',
-          isTrue,
-        ),
+        isA<TunerState>()
+            .having((state) => state.noiseSuppressionEnabled, 'noiseSuppressionEnabled', isTrue)
+            .having((state) => state.status, 'status', TunerStatus.initial),
       ],
       verify: (_) {
         expect(audio.noiseSuppressionEnabled, isTrue);
@@ -175,21 +169,17 @@ void main() {
         await pumpEventQueue();
       },
       expect: () => [
-        isA<TunerInitial>().having(
-          (state) => state.isStarting,
-          'isStarting',
-          isTrue,
+        isA<TunerState>().having(
+          (state) => state.status,
+          'status',
+          TunerStatus.starting,
         ),
-        isA<TunerListening>().having(
-          (state) => state.noiseSuppressionEnabled,
-          'initial noiseSuppressionEnabled',
-          isFalse,
-        ),
-        isA<TunerListening>().having(
-          (state) => state.noiseSuppressionEnabled,
-          'enabled noiseSuppressionEnabled',
-          isTrue,
-        ),
+        isA<TunerState>()
+            .having((state) => state.status, 'status', TunerStatus.listening)
+            .having((state) => state.noiseSuppressionEnabled, 'initial noiseSuppressionEnabled', isFalse),
+        isA<TunerState>()
+            .having((state) => state.status, 'status', TunerStatus.listening)
+            .having((state) => state.noiseSuppressionEnabled, 'enabled noiseSuppressionEnabled', isTrue),
       ],
       verify: (_) {
         expect(audio.noiseSuppressionEnabled, isTrue);
@@ -199,18 +189,16 @@ void main() {
 
     blocTest<TunerBloc, TunerState>(
       'preserves the preference through preset changes',
-      seed: () => TunerInitial(
+      seed: () => TunerState(
         preset: kTuningPresets.first,
         noiseSuppressionEnabled: true,
       ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(const TunerPresetSelected(.guitarStandard)),
       expect: () => [
-        isA<TunerInitial>().having(
-          (state) => state.noiseSuppressionEnabled,
-          'noiseSuppressionEnabled',
-          isTrue,
-        ),
+        isA<TunerState>()
+            .having((state) => state.noiseSuppressionEnabled, 'noiseSuppressionEnabled', isTrue)
+            .having((state) => state.preset.id, 'preset', TuningId.guitarStandard),
       ],
     );
   });
@@ -234,49 +222,51 @@ void main() {
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(const TunerPresetSelected(.guitarStandard)),
       expect: () => [
-        isA<TunerInitial>().having(
-          (state) => state.preset.id,
-          'preset',
-          TuningId.guitarStandard,
-        ),
+        isA<TunerState>().having((state) => state.preset.id, 'preset', TuningId.guitarStandard),
       ],
     );
 
     blocTest<TunerBloc, TunerState>(
       'keeps listening when the preset changes',
-      seed: () => TunerListening(preset: kTuningPresets.first),
+      seed: () => TunerState(
+        preset: kTuningPresets.first,
+        status: TunerStatus.listening,
+      ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(const TunerPresetSelected(.guitarStandard)),
       expect: () => [
-        isA<TunerListening>().having(
-          (state) => state.preset.id,
-          'preset',
-          TuningId.guitarStandard,
-        ),
+        isA<TunerState>()
+            .having((state) => state.preset.id, 'preset', TuningId.guitarStandard)
+            .having((state) => state.status, 'status', TunerStatus.listening),
       ],
     );
 
     blocTest<TunerBloc, TunerState>(
       'selects a string manually',
-      seed: () => TunerListening(preset: _guitar),
+      seed: () => TunerState(
+        preset: _guitar,
+        status: TunerStatus.listening,
+      ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(const TunerStringSelected(2)),
       expect: () => [
-        isA<TunerListening>().having(
-          (state) => state.selectedStringIndex,
-          'selectedStringIndex',
-          2,
-        ),
+        isA<TunerState>()
+            .having((state) => state.selectedStringIndex, 'selectedStringIndex', 2)
+            .having((state) => state.status, 'status', TunerStatus.listening),
       ],
     );
 
     blocTest<TunerBloc, TunerState>(
       'returns to automatic matching',
-      seed: () => TunerListening(preset: _guitar, selectedStringIndex: 2),
+      seed: () => TunerState(
+        preset: _guitar,
+        status: TunerStatus.listening,
+        selectedStringIndex: 2,
+      ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(const TunerStringSelected(null)),
       expect: () => [
-        isA<TunerListening>().having(
+        isA<TunerState>().having(
           (state) => state.selectedStringIndex,
           'selectedStringIndex',
           isNull,
@@ -286,7 +276,10 @@ void main() {
 
     blocTest<TunerBloc, TunerState>(
       'ignores an invalid string index',
-      seed: () => TunerListening(preset: _guitar),
+      seed: () => TunerState(
+        preset: _guitar,
+        status: TunerStatus.listening,
+      ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(const TunerStringSelected(9)),
       expect: () => [],
@@ -296,11 +289,14 @@ void main() {
   group('pitch updates', () {
     blocTest<TunerBloc, TunerState>(
       'matches the closest open string',
-      seed: () => TunerListening(preset: _guitar),
+      seed: () => TunerState(
+        preset: _guitar,
+        status: TunerStatus.listening,
+      ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(TunerPitchUpdated(_reading(110))),
       expect: () => [
-        isA<TunerListening>()
+        isA<TunerState>()
             .having((state) => state.activeStringIndex, 'activeStringIndex', 1)
             .having((state) => state.activeStringLabel, 'label', 'A2'),
       ],
@@ -308,7 +304,10 @@ void main() {
 
     blocTest<TunerBloc, TunerState>(
       'smooths cents with an exponential moving average',
-      seed: () => TunerListening(preset: _guitar),
+      seed: () => TunerState(
+        preset: _guitar,
+        status: TunerStatus.listening,
+      ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) {
         bloc
@@ -316,12 +315,12 @@ void main() {
           ..add(TunerPitchUpdated(_reading(_shifted(82.40689, 25))));
       },
       expect: () => [
-        isA<TunerListening>().having(
+        isA<TunerState>().having(
           (state) => state.smoothedCents,
           'first cents',
           closeTo(0, 0.1),
         ),
-        isA<TunerListening>().having(
+        isA<TunerState>().having(
           (state) => state.smoothedCents,
           'smoothed cents',
           closeTo(6.25, 0.1),
@@ -331,11 +330,15 @@ void main() {
 
     blocTest<TunerBloc, TunerState>(
       'measures against a manually selected string',
-      seed: () => TunerListening(preset: _guitar, selectedStringIndex: 0),
+      seed: () => TunerState(
+        preset: _guitar,
+        status: TunerStatus.listening,
+        selectedStringIndex: 0,
+      ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(TunerPitchUpdated(_reading(110))),
       expect: () => [
-        isA<TunerListening>()
+        isA<TunerState>()
             .having((state) => state.activeStringIndex, 'activeStringIndex', 0)
             .having((state) => state.smoothedCents, 'cents', closeTo(500, 1)),
       ],
@@ -343,7 +346,10 @@ void main() {
 
     blocTest<TunerBloc, TunerState>(
       'clears the reading on silence',
-      seed: () => TunerListening(preset: _guitar),
+      seed: () => TunerState(
+        preset: _guitar,
+        status: TunerStatus.listening,
+      ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) {
         bloc
@@ -351,12 +357,12 @@ void main() {
           ..add(const TunerPitchUpdated(null));
       },
       expect: () => [
-        isA<TunerListening>().having(
+        isA<TunerState>().having(
           (state) => state.reading,
           'reading',
           isNotNull,
         ),
-        isA<TunerListening>()
+        isA<TunerState>()
             .having((state) => state.reading, 'reading', isNull)
             .having((state) => state.smoothedCents, 'cents', isNull)
             .having((state) => state.activeStringIndex, 'activeStringIndex', isNull),
@@ -380,17 +386,19 @@ void main() {
         await pumpEventQueue();
       },
       expect: () => [
-        isA<TunerInitial>().having(
-          (state) => state.isStarting,
-          'isStarting',
-          isTrue,
+        isA<TunerState>().having(
+          (state) => state.status,
+          'status',
+          TunerStatus.starting,
         ),
-        isA<TunerListening>(),
-        isA<TunerError>().having(
-          (state) => state.message,
-          'message',
-          'Ошибка аудиопотока',
+        isA<TunerState>().having(
+          (state) => state.status,
+          'status',
+          TunerStatus.listening,
         ),
+        isA<TunerState>()
+            .having((state) => state.status, 'status', TunerStatus.error)
+            .having((state) => state.errorMessage, 'errorMessage', 'Ошибка аудиопотока'),
       ],
     );
   });

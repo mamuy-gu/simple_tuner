@@ -3,16 +3,46 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/music/note_mapper.dart';
 import '../../domain/tuning_preset.dart';
 
+/// Sentinel that lets [TunerState.copyWith] tell "not passed" from `null`.
+const _unset = Object();
+
+/// Phase of the tuner.
+enum TunerStatus {
+  /// Microphone startup has not begun yet.
+  initial,
+
+  /// Microphone and analyzer are starting.
+  starting,
+
+  /// Microphone is running and readings are arriving.
+  listening,
+
+  /// The user denied microphone access.
+  permissionDenied,
+
+  /// Audio capture or pitch analysis failed.
+  error,
+}
+
 /// UI state of the tuner screen.
-sealed class TunerState extends Equatable {
+final class TunerState extends Equatable {
   const new({
     required this.preset,
+    this.status = TunerStatus.initial,
     this.selectedStringIndex,
     this.noiseSuppressionEnabled = false,
+    this.permanentlyDenied = false,
+    this.errorMessage,
+    this.reading,
+    this.smoothedCents,
+    this.activeStringIndex,
   });
 
   /// Active tuning preset.
   final TuningPreset preset;
+
+  /// Current phase of the tuner.
+  final TunerStatus status;
 
   /// Manual string selection; `null` means automatic matching.
   final int? selectedStringIndex;
@@ -20,68 +50,11 @@ sealed class TunerState extends Equatable {
   /// Whether platform noise suppression is enabled.
   final bool noiseSuppressionEnabled;
 
-  @override
-  List<Object?> get props => [preset.id, selectedStringIndex, noiseSuppressionEnabled];
-}
-
-/// Initial state before automatic microphone startup completes.
-final class TunerInitial extends TunerState {
-  const new({
-    required super.preset,
-    super.selectedStringIndex,
-    super.noiseSuppressionEnabled,
-    this.isStarting = false,
-  });
-
-  /// Whether the microphone is being started.
-  final bool isStarting;
-
-  @override
-  List<Object?> get props => [...super.props, isStarting];
-}
-
-/// Microphone access was denied.
-final class TunerPermissionDenied extends TunerState {
-  const new({
-    required super.preset,
-    super.selectedStringIndex,
-    super.noiseSuppressionEnabled,
-    this.permanentlyDenied = false,
-  });
-
   /// Whether the user must enable access in the system settings.
   final bool permanentlyDenied;
 
-  @override
-  List<Object?> get props => [...super.props, permanentlyDenied];
-}
-
-/// Listening failed because of an audio or analyzer error.
-final class TunerError extends TunerState {
-  const new({
-    required super.preset,
-    super.selectedStringIndex,
-    super.noiseSuppressionEnabled,
-    required this.message,
-  });
-
-  /// Russian message ready for the UI.
-  final String message;
-
-  @override
-  List<Object?> get props => [...super.props, message];
-}
-
-/// Microphone is running and readings are arriving.
-final class TunerListening extends TunerState {
-  const new({
-    required super.preset,
-    super.selectedStringIndex,
-    super.noiseSuppressionEnabled,
-    this.reading,
-    this.smoothedCents,
-    this.activeStringIndex,
-  });
+  /// Russian message for [TunerStatus.error].
+  final String? errorMessage;
 
   /// Latest raw reading, `null` when the input is silent.
   final PitchReading? reading;
@@ -92,10 +65,16 @@ final class TunerListening extends TunerState {
   /// String the gauge is tuning, or `null` in chromatic mode.
   final int? activeStringIndex;
 
+  /// Whether the microphone is being started.
+  bool get isStarting => status == TunerStatus.starting;
+
+  /// Whether readings are arriving.
+  bool get isListening => status == TunerStatus.listening;
+
   /// Whether the smoothed deviation is inside the in-tune window.
   bool get isInTune {
     final cents = smoothedCents;
-    return cents != null && cents.abs() <= kInTuneCents;
+    return isListening && cents != null && cents.abs() <= kInTuneCents;
   }
 
   /// Whether the string is chosen automatically.
@@ -107,9 +86,39 @@ final class TunerListening extends TunerState {
     return index == null ? null : preset.stringLabels[index];
   }
 
+  /// Returns a copy with the given fields replaced.
+  ///
+  /// Nullable fields use [_unset] so that passing `null` clears them.
+  TunerState copyWith({
+    TuningPreset? preset,
+    TunerStatus? status,
+    Object? selectedStringIndex = _unset,
+    bool? noiseSuppressionEnabled,
+    bool? permanentlyDenied,
+    Object? errorMessage = _unset,
+    Object? reading = _unset,
+    Object? smoothedCents = _unset,
+    Object? activeStringIndex = _unset,
+  }) => TunerState(
+    preset: preset ?? this.preset,
+    status: status ?? this.status,
+    selectedStringIndex: selectedStringIndex == _unset ? this.selectedStringIndex : selectedStringIndex as int?,
+    noiseSuppressionEnabled: noiseSuppressionEnabled ?? this.noiseSuppressionEnabled,
+    permanentlyDenied: permanentlyDenied ?? this.permanentlyDenied,
+    errorMessage: errorMessage == _unset ? this.errorMessage : errorMessage as String?,
+    reading: reading == _unset ? this.reading : reading as PitchReading?,
+    smoothedCents: smoothedCents == _unset ? this.smoothedCents : smoothedCents as double?,
+    activeStringIndex: activeStringIndex == _unset ? this.activeStringIndex : activeStringIndex as int?,
+  );
+
   @override
   List<Object?> get props => [
-    ...super.props,
+    preset.id,
+    status,
+    selectedStringIndex,
+    noiseSuppressionEnabled,
+    permanentlyDenied,
+    errorMessage,
     reading,
     smoothedCents,
     activeStringIndex,

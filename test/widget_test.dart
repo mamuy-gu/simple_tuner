@@ -56,7 +56,7 @@ void main() {
       ),
     );
 
-    bloc.emit(TunerPermissionDenied(preset: kTuningPresets.first));
+    bloc.emit(TunerState(preset: kTuningPresets.first, status: TunerStatus.permissionDenied));
     await tester.pump();
     expect(find.text('Нет доступа к микрофону'), findsOneWidget);
 
@@ -64,7 +64,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(audio.startCalls, 1);
-    expect(bloc.state, isA<TunerListening>());
+    expect(bloc.state.status, TunerStatus.listening);
   });
 
   testWidgets('toggles noise suppression', (tester) async {
@@ -120,8 +120,9 @@ void main() {
     );
     final reading = NoteMapper.fromFrequency(82.40689)!;
     bloc.emit(
-      TunerListening(
+      TunerState(
         preset: guitar,
+        status: TunerStatus.listening,
         reading: reading,
         smoothedCents: 10,
         activeStringIndex: 0,
