@@ -1,60 +1,48 @@
 # Project instructions
 
-Flutter app pinned to Flutter 3.50.2 via FVM. Always run tooling through FVM
-(`fvm flutter ...`, `fvm dart ...`); never call a global `flutter`/`dart`.
+## Project profile
 
-## Code style and naming
+- SDK: FVM with Flutter 3.50.2 (`.fvmrc`); run every command through
+  `fvm flutter ...` / `fvm dart ...`, never a global `flutter`/`dart`.
+- Platforms: Android, iOS, Web.
+- State: `flutter_bloc`. `main.dart` adds `TunerStarted` when the BLoC is
+  created; the feature has no manual start or stop action.
+- UI: Material 3, dark theme; user-facing text is Russian.
+- Tests: `flutter_test`, `bloc_test`, hand-written fakes
+  (`fvm flutter test`).
+- CI: GitHub Actions to GitHub Pages (`.github/workflows/deploy.yml`) runs
+  analyze, bloc lint, test, build web, deploy.
+- Lints: `analysis_options.yaml` for formatter and analyzer, `bloc_lint` for
+  state rules (`fvm dart run bloc_tools:bloc lint .`). Change them there.
+- Language: code, comments, doc comments and commit messages are English.
 
-Load `simple-tuner-conventions` before writing or refactoring Dart or Flutter
-code. Also load the reusable Dart style skills it references:
-`dart-code-style`, `dart-dot-shorthands` and `dart-class-member-order`. They
-cover formatting, collection and parameter style, member order, dot shorthands,
-lints, Bloc event names and Russian UI text.
+## Mandatory skills
 
-## Flutter hot reload
-
-Whenever you edit or modify any `.dart` file under `lib/`:
-
-1. **When to skip**
-   - **Files outside `lib/`**: only trigger hot reload or hot restart for
-     edits under `lib/`. Do not trigger for `test/**`, `integration_test/**`,
-     `benchmark/**`, `test_driver/**` or `example/**`.
-   - **Comments & documentation**: do not trigger when changes only affect
-     comments, docstrings, or whitespace.
-
-2. **Discover & connect**
-   - Discover running app instances with the `dtd` MCP tool
-     (`listDtdUris`, then `connect`) from the Dart MCP server.
-
-3. **Trigger hot reload / hot restart**
-   - Call the `hot_reload` MCP tool right after changes to UI widgets
-     (including `build` methods) or simple methods.
-   - Call the `hot_restart` MCP tool if fundamental logic, state
-     initialization (e.g. `initState`), global/static state, or `main()`
-     changed.
+- Dart code: `dart-code-style`, `dart-dot-shorthands`,
+  `dart-class-member-order`; `effective-dart` for style questions.
+- State: `flutter-bloc-conventions`, `flutter-bloc-architecture`,
+  `flutter-bloc-ui-performance`.
+- UI: `flutter-theming-and-ui`, then `material-3`.
+- Tests: `flutter-testing`.
+- Build, CI, dependencies: `flutter-build-and-ci`.
+- After editing `lib/**/*.dart`: `flutter-hot-reload`; skip comment-only edits.
+- Skills, this file or `docs/ai/`: `ai-context-maintenance`.
 
 ## Skills
 
-Skills live in `.agents/skills/`; local ones are not tracked in
-`skills-lock.json`.
-
-Refresh and validate:
-
-```bash
-npx --yes skills update
-fvm dart run skills@ get --agent generic -p skills_lint --all
-fvm dart run skills_lint
-```
-
-`fvm flutter test` also runs `test/skills_lint_test.dart`, so an invalid skill
-fails the test suite.
+- Local skills live in `.agents/skills/` and are not listed in
+  `skills-lock.json`. Installed skills come from the skills CLI and are never
+  edited by hand.
+- Refresh and validate: `npx --yes skills update`,
+  `fvm dart run skills@ get --agent generic -p skills_lint --all`,
+  `fvm dart run skills_lint`. `fvm flutter test` also runs
+  `test/skills_lint_test.dart`.
 
 ## MCP servers
 
-- `dart` — Dart and Flutter MCP server (`dart mcp-server`): analysis, runtime
-  errors, hot reload, pub, tests.
+- `dart` (`dart mcp-server`): analysis, runtime errors, hot reload, pub, tests.
 
-## UI
+## AI context layout
 
-Material 3, Russian UI. Consult the `material-3` skill before building or
-restyling screens.
+- Policy: `docs/ai/POLICY.md`; task map: `docs/ai/SKILL-CATALOG.md`; template
+  for other projects: `docs/ai/AGENTS.template.md`.

@@ -22,3 +22,9 @@ fvm flutter run
 fvm flutter analyze
 fvm flutter test
 ```
+
+## AI setup
+
+Project rules for coding agents live in `AGENTS.md`; task skills live in
+`.agents/skills/`. The layering policy, the skill catalog and a template for
+other projects are in `docs/ai/`.
