@@ -32,7 +32,17 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
   final PitchAnalyzer Function() _createAnalyzer;
 
   /// Exponential moving average factor for the cents value.
-  static const _centsSmoothingFactor = 0.25;
+  ///
+  /// Readings arrive about eleven times a second, so 0.5 settles the needle in
+  /// roughly 200 ms while still damping single-frame jitter.
+  static const _centsSmoothingFactor = 0.5;
+
+  /// Consecutive silent frames before the reading is cleared.
+  ///
+  /// A single missed frame at the default frame size lasts under 100 ms and is
+  /// imperceptible, while dropping the reading on every miss makes the needle
+  /// flicker and restarts smoothing.
+  static const _missesBeforeSilence = 2;
 
   PitchAnalyzer? _analyzer;
   StreamSubscription<AudioFrame>? _frameSubscription;
@@ -40,6 +50,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
 
   double? _smoothedCents;
   int? _lastSmoothingKey;
+  var _consecutiveMisses = 0;
   var _isStarting = false;
   var _isChangingNoiseSuppression = false;
 
@@ -87,8 +98,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       );
       await _audio.start();
 
-      _smoothedCents = null;
-      _lastSmoothingKey = null;
+      _resetSmoothing();
       emit(
         base.copyWith(
           status: TunerStatus.listening,
@@ -145,8 +155,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       return;
     }
 
-    _smoothedCents = null;
-    _lastSmoothingKey = null;
+    _resetSmoothing();
     emit(
       state.copyWith(
         preset: preset,
@@ -171,8 +180,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       return;
     }
 
-    _smoothedCents = null;
-    _lastSmoothingKey = null;
+    _resetSmoothing();
     emit(
       state.copyWith(
         selectedStringIndex: index,
@@ -192,8 +200,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     }
 
     _isChangingNoiseSuppression = true;
-    _smoothedCents = null;
-    _lastSmoothingKey = null;
+    _resetSmoothing();
     emit(
       state.copyWith(
         noiseSuppressionEnabled: event.enabled,
@@ -233,8 +240,11 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
 
     final reading = event.reading;
     if (reading == null) {
-      _smoothedCents = null;
-      _lastSmoothingKey = null;
+      _consecutiveMisses++;
+      if (_consecutiveMisses < _missesBeforeSilence) {
+        return;
+      }
+      _resetSmoothing();
       emit(
         current.copyWith(
           reading: null,
@@ -245,6 +255,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       return;
     }
 
+    _consecutiveMisses = 0;
     final activeStringIndex = _resolveStringIndex(current, reading);
     final targetMidi = activeStringIndex == null ? reading.midiNote : current.preset.openStrings[activeStringIndex];
     final targetCents = NoteMapper.centsOffset(reading.frequency, targetMidi);
@@ -266,6 +277,13 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
         activeStringIndex: activeStringIndex,
       ),
     );
+  }
+
+  /// Drops smoothing and dropout state after a fresh start or target change.
+  void _resetSmoothing() {
+    _smoothedCents = null;
+    _lastSmoothingKey = null;
+    _consecutiveMisses = 0;
   }
 
   int? _resolveStringIndex(
@@ -333,8 +351,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     _frameSubscription = null;
     await _readingSubscription?.cancel();
     _readingSubscription = null;
-    _smoothedCents = null;
-    _lastSmoothingKey = null;
+    _resetSmoothing();
     final analyzer = _analyzer;
     _analyzer = null;
 

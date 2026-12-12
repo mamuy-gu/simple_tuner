@@ -62,8 +62,8 @@ final class _IsolatePitchAnalyzer implements PitchAnalyzer {
 
 /// Frames between on-device diagnostics summaries in debug builds.
 ///
-/// At the default 8192-sample frame and 44100 Hz this is roughly once a second.
-const _debugSummaryEvery = 5;
+/// At the default 4096-sample frame and 44100 Hz this is roughly once a second.
+const _debugSummaryEvery = 10;
 
 void _analyze(SendPort output) {
   final input = ReceivePort();

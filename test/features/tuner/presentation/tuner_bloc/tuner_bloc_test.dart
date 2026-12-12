@@ -323,7 +323,7 @@ void main() {
         isA<TunerState>().having(
           (state) => state.smoothedCents,
           'smoothed cents',
-          closeTo(6.25, 0.1),
+          closeTo(12.5, 0.1),
         ),
       ],
     );
@@ -354,6 +354,7 @@ void main() {
       act: (bloc) {
         bloc
           ..add(TunerPitchUpdated(_reading(110)))
+          ..add(const TunerPitchUpdated(null))
           ..add(const TunerPitchUpdated(null));
       },
       expect: () => [
@@ -367,6 +368,31 @@ void main() {
             .having((state) => state.smoothedCents, 'cents', isNull)
             .having((state) => state.activeStringIndex, 'activeStringIndex', isNull),
       ],
+    );
+
+    blocTest<TunerBloc, TunerState>(
+      'keeps the reading through a single dropout',
+      seed: () => TunerState(
+        preset: _guitar,
+        status: TunerStatus.listening,
+      ),
+      build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
+      act: (bloc) {
+        bloc
+          ..add(TunerPitchUpdated(_reading(110)))
+          ..add(const TunerPitchUpdated(null));
+      },
+      expect: () => [
+        isA<TunerState>().having(
+          (state) => state.reading,
+          'reading',
+          isNotNull,
+        ),
+      ],
+      verify: (bloc) {
+        expect(bloc.state.reading, isNotNull);
+        expect(bloc.state.smoothedCents, isNotNull);
+      },
     );
 
     blocTest<TunerBloc, TunerState>(
