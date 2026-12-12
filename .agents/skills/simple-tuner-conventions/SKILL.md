@@ -10,11 +10,15 @@ metadata:
 
 # simple_tuner conventions
 
-Reusable Dart rules: `effective-dart`, `dart-modern-features`,
-`dart-dot-shorthands`, `dart-code-style`, `dart-class-member-order`.
+Reusable Dart rules: `dart-modern-features`, `dart-dot-shorthands`,
+`dart-code-style`, `dart-class-member-order`.
 
 Reusable Flutter rules: `flutter-layout-spacing`, `flutter-bloc-conventions`,
 `flutter-bloc-architecture`, `flutter-bloc-ui-performance`, `material-3`.
+
+Always load `dart-code-style`, `dart-dot-shorthands` and
+`dart-class-member-order` (see `AGENTS.md`); load the rest when their topic
+comes up. Those three project skills override external ones where they disagree.
 
 ## Project formatting
 
@@ -28,9 +32,8 @@ Reusable Flutter rules: `flutter-layout-spacing`, `flutter-bloc-conventions`,
 `analysis_options.yaml` is a self-contained copy of `eta_lints` adjusted for
 Dart 3.14. Do not import `eta_lints` or `flutter_lints`.
 
-Bloc rules run through `bloc_lint`, not the analyzer: `analysis_options.yaml`
-includes `package:bloc_lint/recommended.yaml`, and `fvm dart run
-bloc_tools:bloc lint .` enforces it. CI runs the same command.
+Bloc rules run through `bloc_lint` (`fvm dart run bloc_tools:bloc lint .`);
+the full setup lives in `flutter-bloc-conventions`.
 
 ## Bloc
 

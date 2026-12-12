@@ -76,7 +76,8 @@ Do not annotate a local variable only to repeat the initializer's type.
 
 - Use enum, named-constructor and static-member dot shorthands where the context
   type is known, following `dart-dot-shorthands`.
-- Do not use `.new`; write the class name for unnamed constructors.
+- Do not use `.new` at call sites; write the class name for unnamed
+  constructors.
 - Keep class members in the order described by `dart-class-member-order`.
 - Prefer names that describe the value, not its implementation type.
 

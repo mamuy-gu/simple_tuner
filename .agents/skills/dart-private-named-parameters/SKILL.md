@@ -7,7 +7,7 @@ metadata:
 
 # Private named parameters (Dart 3.12+)
 
-Requires language version 3.12 or newer. This project targets Dart 3.14.
+Requires language version 3.12 or newer.
 
 ## When to use
 
