@@ -12,6 +12,15 @@ final class Pcm16FrameAssembler {
   /// Number of samples in each emitted frame.
   final int frameSize;
 
+  static double _decode(
+    int low,
+    int high,
+  ) {
+    final value = high << 8 | low;
+    final signed = value >= 0x8000 ? value - 0x10000 : value;
+    return signed / 32768.0;
+  }
+
   var _frame = Float32List(0);
   var _offset = 0;
   int? _pendingLowByte;
@@ -55,14 +64,5 @@ final class Pcm16FrameAssembler {
       _frame = Float32List(frameSize);
       _offset = 0;
     }
-  }
-
-  static double _decode(
-    int low,
-    int high,
-  ) {
-    final value = high << 8 | low;
-    final signed = value >= 0x8000 ? value - 0x10000 : value;
-    return signed / 32768.0;
   }
 }

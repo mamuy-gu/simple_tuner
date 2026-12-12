@@ -86,6 +86,19 @@ final class TunerState extends Equatable {
     return index == null ? null : preset.stringLabels[index];
   }
 
+  @override
+  List<Object?> get props => [
+    preset.id,
+    status,
+    selectedStringIndex,
+    noiseSuppressionEnabled,
+    permanentlyDenied,
+    errorMessage,
+    reading,
+    smoothedCents,
+    activeStringIndex,
+  ];
+
   /// Returns a copy with the given fields replaced.
   ///
   /// Nullable fields use [_unset] so that passing `null` clears them.
@@ -110,17 +123,4 @@ final class TunerState extends Equatable {
     smoothedCents: smoothedCents == _unset ? this.smoothedCents : smoothedCents as double?,
     activeStringIndex: activeStringIndex == _unset ? this.activeStringIndex : activeStringIndex as int?,
   );
-
-  @override
-  List<Object?> get props => [
-    preset.id,
-    status,
-    selectedStringIndex,
-    noiseSuppressionEnabled,
-    permanentlyDenied,
-    errorMessage,
-    reading,
-    smoothedCents,
-    activeStringIndex,
-  ];
 }

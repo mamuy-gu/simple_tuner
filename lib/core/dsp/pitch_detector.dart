@@ -33,6 +33,28 @@ final class PitchDetector {
   /// YIN absolute threshold for the first cumulative mean dip.
   final double yinThreshold;
 
+  static Float64List _removeDc(Float32List samples) {
+    var sum = 0.0;
+    for (final sample in samples) {
+      sum += sample;
+    }
+
+    final mean = sum / samples.length;
+    final centered = Float64List(samples.length);
+    for (var i = 0; i < samples.length; i++) {
+      centered[i] = samples[i] - mean;
+    }
+    return centered;
+  }
+
+  static double _rms(Float64List samples) {
+    var sum = 0.0;
+    for (final sample in samples) {
+      sum += sample * sample;
+    }
+    return math.sqrt(sum / samples.length);
+  }
+
   /// Boundary notes are kept within this many cents of the nominal range, so
   /// one-lag quantization does not drop C1 or C8.
   static const _rangeToleranceCents = 2.0;
@@ -135,27 +157,5 @@ final class PitchDetector {
       return tau.toDouble();
     }
     return tau + (after - before) / denominator;
-  }
-
-  static Float64List _removeDc(Float32List samples) {
-    var sum = 0.0;
-    for (final sample in samples) {
-      sum += sample;
-    }
-
-    final mean = sum / samples.length;
-    final centered = Float64List(samples.length);
-    for (var i = 0; i < samples.length; i++) {
-      centered[i] = samples[i] - mean;
-    }
-    return centered;
-  }
-
-  static double _rms(Float64List samples) {
-    var sum = 0.0;
-    for (final sample in samples) {
-      sum += sample * sample;
-    }
-    return math.sqrt(sum / samples.length);
   }
 }
