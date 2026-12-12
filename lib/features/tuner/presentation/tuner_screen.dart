@@ -20,7 +20,7 @@ class TunerScreen extends StatelessWidget {
   void _retryAfterFailure(BuildContext context) {
     final bloc = context.read<TunerBloc>();
     final state = bloc.state;
-    if (state.status == TunerStatus.permissionDenied || state.status == TunerStatus.error) {
+    if (state.status == .permissionDenied || state.status == .error) {
       bloc.add(const TunerStarted());
     }
   }
@@ -108,7 +108,7 @@ class TunerScreen extends StatelessWidget {
                   ),
                   if (!kIsWeb)
                     BlocSelector<TunerBloc, TunerState, bool>(
-                      selector: (state) => state.status == TunerStatus.permissionDenied,
+                      selector: (state) => state.status == .permissionDenied,
                       builder: (context, isDenied) => isDenied
                           ? OutlinedButton.icon(
                               onPressed: () => unawaited(openAppSettings()),
@@ -249,18 +249,18 @@ class _ReadoutCard extends StatelessWidget {
       child: Padding(
         padding: const .all(16.0),
         child: switch (current.status) {
-          TunerStatus.initial => const _StatusMessage(
+          .initial => const _StatusMessage(
             icon: Icons.mic_none,
             title: 'Микрофон включается...',
             body: 'Запрашиваем доступ к микрофону.',
           ),
-          TunerStatus.starting => const _StatusMessage(
+          .starting => const _StatusMessage(
             icon: Icons.hourglass_top,
             title: 'Запуск микрофона...',
             body: 'Разрешите доступ, если браузер или система его запросят.',
             trailing: CircularProgressIndicator(),
           ),
-          TunerStatus.permissionDenied => _StatusMessage(
+          .permissionDenied => _StatusMessage(
             icon: Icons.mic_off,
             title: 'Нет доступа к микрофону',
             body: current.permanentlyDenied
@@ -269,17 +269,17 @@ class _ReadoutCard extends StatelessWidget {
                       : 'Разрешите доступ в настройках приложения.'
                 : 'Коснитесь экрана, чтобы запросить доступ к микрофону.',
           ),
-          TunerStatus.error => _StatusMessage(
+          .error => _StatusMessage(
             icon: Icons.error_outline,
             title: 'Ошибка',
             body: '${current.errorMessage ?? 'Неизвестная ошибка'}. Коснитесь экрана, чтобы повторить.',
           ),
-          TunerStatus.listening when reading == null => const _StatusMessage(
+          .listening when reading == null => const _StatusMessage(
             icon: Icons.graphic_eq,
             title: 'Слушаю...',
             body: 'Поднесите инструмент к микрофону и сыграйте струну.',
           ),
-          TunerStatus.listening => _NoteReadout(
+          .listening => _NoteReadout(
             reading: reading!,
             cents: cents ?? reading.cents,
             isInTune: current.isInTune,

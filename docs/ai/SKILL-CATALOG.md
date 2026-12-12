@@ -26,6 +26,13 @@ skills are kept so another project can use them without a reinstall.
 - Slot for other projects: `flutter-state-management` — a router for whichever
   state library the profile names.
 
+### Immutable state
+
+- Portable skill: `dart-copy-with-nullable` — clearing nullable fields in
+  `copyWith` through a typed `Nullable` value object, with no sentinels or
+  casts.
+- Project code: `lib/core/nullable.dart`, used by `TunerState.copyWith`.
+
 ### Testing
 
 - Portable skill: `flutter-testing` — unit, bloc and widget tests, fakes,

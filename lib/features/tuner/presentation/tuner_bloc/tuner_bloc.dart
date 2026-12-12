@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/music/note_mapper.dart';
+import '../../../../core/nullable.dart';
 import '../../data/audio_input_service.dart';
 import '../../data/pitch_analyzer_base.dart';
 import '../../domain/tuning_preset.dart';
@@ -66,8 +67,8 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     final base = state;
     emit(
       base.copyWith(
-        status: TunerStatus.starting,
-        errorMessage: null,
+        status: .starting,
+        errorMessage: .clear,
       ),
     );
 
@@ -77,7 +78,7 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       if (permission != .granted) {
         emit(
           base.copyWith(
-            status: TunerStatus.permissionDenied,
+            status: .permissionDenied,
             permanentlyDenied: permission == .permanentlyDenied,
           ),
         );
@@ -101,12 +102,12 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       _resetSmoothing();
       emit(
         base.copyWith(
-          status: TunerStatus.listening,
+          status: .listening,
           permanentlyDenied: false,
-          errorMessage: null,
-          reading: null,
-          smoothedCents: null,
-          activeStringIndex: null,
+          errorMessage: .clear,
+          reading: .clear,
+          smoothedCents: .clear,
+          activeStringIndex: .clear,
         ),
       );
     } on AudioInputException catch (error) {
@@ -114,15 +115,15 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       if (error.permissionDenied) {
         emit(
           base.copyWith(
-            status: TunerStatus.permissionDenied,
+            status: .permissionDenied,
             permanentlyDenied: error.permanentlyDenied,
           ),
         );
       } else {
         emit(
           base.copyWith(
-            status: TunerStatus.error,
-            errorMessage: 'Не удалось запустить микрофон',
+            status: .error,
+            errorMessage: const Nullable('Не удалось запустить микрофон'),
           ),
         );
       }
@@ -130,8 +131,8 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       await _teardown();
       emit(
         base.copyWith(
-          status: TunerStatus.error,
-          errorMessage: 'Не удалось запустить микрофон',
+          status: .error,
+          errorMessage: const Nullable('Не удалось запустить микрофон'),
         ),
       );
     } finally {
@@ -159,9 +160,9 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     emit(
       state.copyWith(
         preset: preset,
-        reading: null,
-        smoothedCents: null,
-        activeStringIndex: null,
+        reading: .clear,
+        smoothedCents: .clear,
+        activeStringIndex: .clear,
       ),
     );
   }
@@ -183,10 +184,10 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     _resetSmoothing();
     emit(
       state.copyWith(
-        selectedStringIndex: index,
-        reading: null,
-        smoothedCents: null,
-        activeStringIndex: null,
+        selectedStringIndex: Nullable(index),
+        reading: .clear,
+        smoothedCents: .clear,
+        activeStringIndex: .clear,
       ),
     );
   }
@@ -204,9 +205,9 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     emit(
       state.copyWith(
         noiseSuppressionEnabled: event.enabled,
-        reading: null,
-        smoothedCents: null,
-        activeStringIndex: null,
+        reading: .clear,
+        smoothedCents: .clear,
+        activeStringIndex: .clear,
       ),
     );
 
@@ -218,9 +219,9 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       }
       emit(
         state.copyWith(
-          status: TunerStatus.error,
+          status: .error,
           noiseSuppressionEnabled: event.enabled,
-          errorMessage: 'Не удалось переключить шумоподавление',
+          errorMessage: const Nullable('Не удалось переключить шумоподавление'),
         ),
       );
       await _teardown();
@@ -247,9 +248,9 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
       _resetSmoothing();
       emit(
         current.copyWith(
-          reading: null,
-          smoothedCents: null,
-          activeStringIndex: null,
+          reading: .clear,
+          smoothedCents: .clear,
+          activeStringIndex: .clear,
         ),
       );
       return;
@@ -272,9 +273,9 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
 
     emit(
       current.copyWith(
-        reading: reading,
-        smoothedCents: smoothed,
-        activeStringIndex: activeStringIndex,
+        reading: Nullable(reading),
+        smoothedCents: Nullable(smoothed),
+        activeStringIndex: Nullable(activeStringIndex),
       ),
     );
   }
@@ -337,11 +338,11 @@ final class TunerBloc extends Bloc<TunerEvent, TunerState> {
     await _teardown();
     emit(
       current.copyWith(
-        status: TunerStatus.error,
-        errorMessage: event.message,
-        reading: null,
-        smoothedCents: null,
-        activeStringIndex: null,
+        status: .error,
+        errorMessage: Nullable(event.message),
+        reading: .clear,
+        smoothedCents: .clear,
+        activeStringIndex: .clear,
       ),
     );
   }

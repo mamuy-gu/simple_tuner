@@ -56,7 +56,7 @@ void main() {
       ),
     );
 
-    bloc.emit(TunerState(preset: kTuningPresets.first, status: TunerStatus.permissionDenied));
+    bloc.emit(TunerState(preset: kTuningPresets.first, status: .permissionDenied));
     await tester.pump();
     expect(find.text('Нет доступа к микрофону'), findsOneWidget);
 
@@ -122,7 +122,7 @@ void main() {
     bloc.emit(
       TunerState(
         preset: guitar,
-        status: TunerStatus.listening,
+        status: .listening,
         reading: reading,
         smoothedCents: 10,
         activeStringIndex: 0,

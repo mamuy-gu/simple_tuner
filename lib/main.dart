@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +13,7 @@ import 'features/tuner/presentation/tuner_bloc/tuner_event.dart';
 import 'features/tuner/presentation/tuner_screen.dart';
 
 void main() {
+  EquatableConfig.stringify = true;
   runApp(const TunerApp());
 }
 

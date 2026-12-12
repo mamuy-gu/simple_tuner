@@ -1,10 +1,8 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/music/note_mapper.dart';
+import '../../../../core/nullable.dart';
 import '../../domain/tuning_preset.dart';
-
-/// Sentinel that lets [TunerState.copyWith] tell "not passed" from `null`.
-const _unset = Object();
 
 /// Phase of the tuner.
 enum TunerStatus {
@@ -28,7 +26,7 @@ enum TunerStatus {
 final class TunerState extends Equatable {
   const new({
     required this.preset,
-    this.status = TunerStatus.initial,
+    this.status = .initial,
     this.selectedStringIndex,
     this.noiseSuppressionEnabled = false,
     this.permanentlyDenied = false,
@@ -66,10 +64,10 @@ final class TunerState extends Equatable {
   final int? activeStringIndex;
 
   /// Whether the microphone is being started.
-  bool get isStarting => status == TunerStatus.starting;
+  bool get isStarting => status == .starting;
 
   /// Whether readings are arriving.
-  bool get isListening => status == TunerStatus.listening;
+  bool get isListening => status == .listening;
 
   /// Whether the smoothed deviation is inside the in-tune window.
   bool get isInTune {
@@ -101,26 +99,27 @@ final class TunerState extends Equatable {
 
   /// Returns a copy with the given fields replaced.
   ///
-  /// Nullable fields use [_unset] so that passing `null` clears them.
+  /// Nullable fields take a [Nullable] so that `.clear` clears them while an
+  /// omitted argument keeps the current value.
   TunerState copyWith({
     TuningPreset? preset,
     TunerStatus? status,
-    Object? selectedStringIndex = _unset,
+    Nullable<int>? selectedStringIndex,
     bool? noiseSuppressionEnabled,
     bool? permanentlyDenied,
-    Object? errorMessage = _unset,
-    Object? reading = _unset,
-    Object? smoothedCents = _unset,
-    Object? activeStringIndex = _unset,
+    Nullable<String>? errorMessage,
+    Nullable<PitchReading>? reading,
+    Nullable<double>? smoothedCents,
+    Nullable<int>? activeStringIndex,
   }) => TunerState(
     preset: preset ?? this.preset,
     status: status ?? this.status,
-    selectedStringIndex: selectedStringIndex == _unset ? this.selectedStringIndex : selectedStringIndex as int?,
+    selectedStringIndex: selectedStringIndex == null ? this.selectedStringIndex : selectedStringIndex.value,
     noiseSuppressionEnabled: noiseSuppressionEnabled ?? this.noiseSuppressionEnabled,
     permanentlyDenied: permanentlyDenied ?? this.permanentlyDenied,
-    errorMessage: errorMessage == _unset ? this.errorMessage : errorMessage as String?,
-    reading: reading == _unset ? this.reading : reading as PitchReading?,
-    smoothedCents: smoothedCents == _unset ? this.smoothedCents : smoothedCents as double?,
-    activeStringIndex: activeStringIndex == _unset ? this.activeStringIndex : activeStringIndex as int?,
+    errorMessage: errorMessage == null ? this.errorMessage : errorMessage.value,
+    reading: reading == null ? this.reading : reading.value,
+    smoothedCents: smoothedCents == null ? this.smoothedCents : smoothedCents.value,
+    activeStringIndex: activeStringIndex == null ? this.activeStringIndex : activeStringIndex.value,
   );
 }

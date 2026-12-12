@@ -230,7 +230,7 @@ void main() {
       'keeps listening when the preset changes',
       seed: () => TunerState(
         preset: kTuningPresets.first,
-        status: TunerStatus.listening,
+        status: .listening,
       ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(const TunerPresetSelected(.guitarStandard)),
@@ -245,7 +245,7 @@ void main() {
       'selects a string manually',
       seed: () => TunerState(
         preset: _guitar,
-        status: TunerStatus.listening,
+        status: .listening,
       ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(const TunerStringSelected(2)),
@@ -260,7 +260,7 @@ void main() {
       'returns to automatic matching',
       seed: () => TunerState(
         preset: _guitar,
-        status: TunerStatus.listening,
+        status: .listening,
         selectedStringIndex: 2,
       ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
@@ -278,7 +278,7 @@ void main() {
       'ignores an invalid string index',
       seed: () => TunerState(
         preset: _guitar,
-        status: TunerStatus.listening,
+        status: .listening,
       ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(const TunerStringSelected(9)),
@@ -291,7 +291,7 @@ void main() {
       'matches the closest open string',
       seed: () => TunerState(
         preset: _guitar,
-        status: TunerStatus.listening,
+        status: .listening,
       ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) => bloc.add(TunerPitchUpdated(_reading(110))),
@@ -306,7 +306,7 @@ void main() {
       'smooths cents with an exponential moving average',
       seed: () => TunerState(
         preset: _guitar,
-        status: TunerStatus.listening,
+        status: .listening,
       ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) {
@@ -332,7 +332,7 @@ void main() {
       'measures against a manually selected string',
       seed: () => TunerState(
         preset: _guitar,
-        status: TunerStatus.listening,
+        status: .listening,
         selectedStringIndex: 0,
       ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
@@ -348,7 +348,7 @@ void main() {
       'clears the reading on silence',
       seed: () => TunerState(
         preset: _guitar,
-        status: TunerStatus.listening,
+        status: .listening,
       ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) {
@@ -374,7 +374,7 @@ void main() {
       'keeps the reading through a single dropout',
       seed: () => TunerState(
         preset: _guitar,
-        status: TunerStatus.listening,
+        status: .listening,
       ),
       build: () => TunerBloc(audio: audio, createAnalyzer: () => analyzer),
       act: (bloc) {
