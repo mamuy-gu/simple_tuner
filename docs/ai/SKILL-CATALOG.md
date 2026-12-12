@@ -41,6 +41,9 @@ skills are kept so another project can use them without a reinstall.
 - Installed: `dart-run-static-analysis`, `dart-resolve-package-conflicts`.
 - Slots: `dart-build-cli-app`, `dart-setup-ffi-assets`, `dart-use-ffigen`,
   `dart-use-path-package`.
+- Config, not prose: the format gate
+  (`dart format --output=none --set-exit-if-changed`) runs as the first CI
+  step; the lint set lives in `analysis_options.yaml`.
 
 ### Dev workflow
 
@@ -57,9 +60,9 @@ skills are kept so another project can use them without a reinstall.
 ### Dart language and docs (reusable references)
 
 - No local skill; use the installed references directly.
-- `dart-code-style`, `dart-dot-shorthands`, `dart-class-member-order` —
-  mandatory before code (see the profile).
-- `dart-modern-features`, `dart-use-primary-constructors`,
+- `dart-code-style`, `dart-dot-shorthands`, `dart-class-member-order`,
+  `dart-modern-features` — mandatory before code (see the profile).
+- `dart-use-primary-constructors`,
   `dart-private-named-parameters`, `dart-use-pattern-matching`,
   `dart-write-documentation`, `dart-use-doc-examples`, `effective-dart`.
 

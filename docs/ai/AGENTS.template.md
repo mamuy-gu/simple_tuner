@@ -14,7 +14,13 @@
 - Tests: {{TEST_STACK}}.
 - CI: {{CI}} (`{{CI_COMMANDS}}`).
 - Lints: `{{LINT_CONFIG}}` plus {{EXTRA_LINTERS}}.
+- Code generation: {{CODE_GENERATION}}.
 - Language: code, comments and commit messages are English.
+- Checks after a code change: {{CHECK_COMMANDS}}.
+
+## Project structure
+
+{{PROJECT_STRUCTURE}}
 
 ## Mandatory skills
 
