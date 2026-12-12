@@ -5,9 +5,11 @@ Flutter app pinned to Flutter 3.50.2 via FVM. Always run tooling through FVM
 
 ## Code style and naming
 
-Load the `simple-tuner-conventions` skill before writing or refactoring Dart or
-Flutter code. It covers formatting, collection and parameter style, lints, Bloc
-event names, Russian UI text and Material 3.
+Load `simple-tuner-conventions` before writing or refactoring Dart or Flutter
+code. Also load the reusable Dart style skills it references:
+`dart-code-style`, `dart-dot-shorthands` and `dart-class-member-order`. They
+cover formatting, collection and parameter style, member order, dot shorthands,
+lints, Bloc event names and Russian UI text.
 
 ## Flutter hot reload
 

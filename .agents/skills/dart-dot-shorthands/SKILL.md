@@ -3,18 +3,20 @@ name: dart-dot-shorthands
 description: >-
   Use when writing or reviewing Dart code that can omit a type name before an
   enum value, named constructor, static member, or constant. Covers context
-  types, const declarations, limits and project rules.
+  types, const declarations, limits and rules.
 metadata:
   source: https://dart.dev/language/dot-shorthands
 ---
 
 # Dart dot shorthands
 
-Requires Dart 3.10 or newer. This project uses Dart 3.14.
+Requires Dart 3.10 or newer; the constructor declarations below require 3.13 or
+newer.
 
 Use `.foo` when the surrounding context type is known and the compiler and
-linter accept it. One exception: do not use `.new` for unnamed constructors.
-Write the class name (`ThemeData(...)`, `PitchDetector(...)`); it reads better.
+linter accept it. One exception: do not use `.new` at call sites for unnamed
+constructors. Write the class name (`ThemeData(...)`, `PitchDetector(...)`); it
+reads better.
 
 ## Context type
 
@@ -61,10 +63,11 @@ final theme = ThemeData(
 );
 ```
 
-## Unnamed constructors
+## Constructor declarations and calls
 
-The language supports `.new`, but this project uses the class name for
-readability:
+Declarations may use the concise constructor syntax: `new(...)` for an unnamed
+constructor and `new name(...)` for a named one. The ban is only on `.new` at
+call sites; there, write the class name for readability:
 
 ```dart
 class PageState extends State<Page> {
@@ -133,11 +136,11 @@ setSize(const .fromHeight(56));
 - **Nullable and `FutureOr`.** Static members of `T` work for `T?` and
   `FutureOr<T>`, not for `Null` or `Future`.
 
-## Project rules
+## Rules
 
-- Never use `.new`; write the class name.
+- Never use `.new` at call sites; write the class name.
 - Omit types on constants whose initializer makes the type clear, including
   global and static constants.
 - Do not add a redundant type annotation just to enable shorthand. Use it where
   the type is already explicit or provided by context.
-- Run `fvm dart format lib test` and `fvm flutter analyze` after edits.
+- Run the project formatter and analyzer after edits.

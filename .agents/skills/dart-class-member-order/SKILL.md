@@ -46,6 +46,8 @@ After that, in this order:
   unrelated read-only properties.
 - `@override` does not change the category. Place the member where its kind
   belongs.
+- `Equatable.props` is a read-only property: keep it with the other read-only
+  properties, before methods, not at the end of the class.
 - Keep annotations and doc comments attached to their member.
 - For enums: values first, then the constructor, fields, getters and methods.
 - Extensions have no constructor. Keep their members in the same category
