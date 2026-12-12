@@ -85,6 +85,13 @@ void main() {
       _expectFrequency(_detector.detect(_sine(110, amplitude: 0.02)), 110);
     });
 
+    test('accepts quiet notes just above the RMS gate', () {
+      // RMS is amplitude / sqrt(2): 0.005 -> ~0.0035 (below 0.004),
+      // 0.008 -> ~0.0057 (above).
+      expect(_detector.detect(_sine(110, amplitude: 0.005)), isNull);
+      _expectFrequency(_detector.detect(_sine(110, amplitude: 0.008)), 110);
+    });
+
     test('returns null for silence and short buffers', () {
       expect(_detector.detect(Float32List(_bufferSize)), isNull);
       expect(

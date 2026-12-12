@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'dart:isolate';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 
 import '../../../core/dsp/pitch_detector.dart';
 import '../../../core/music/note_mapper.dart';
@@ -57,12 +60,21 @@ final class _IsolatePitchAnalyzer implements PitchAnalyzer {
   }
 }
 
+/// Frames between on-device diagnostics summaries in debug builds.
+///
+/// At the default 8192-sample frame and 44100 Hz this is roughly once a second.
+const _debugSummaryEvery = 5;
+
 void _analyze(SendPort output) {
   final input = ReceivePort();
   output.send(input.sendPort);
 
   PitchDetector? detector;
   var sampleRate = 0;
+  var debugFrames = 0;
+  var debugHits = 0;
+  var debugMissedRms = 0.0;
+
   input.listen((message) {
     if (message is AudioFrame) {
       if (detector == null || sampleRate != message.sampleRate) {
@@ -71,9 +83,41 @@ void _analyze(SendPort output) {
       }
 
       final detection = detector!.detect(message.samples);
+      if (kDebugMode) {
+        debugFrames++;
+        if (detection == null) {
+          debugMissedRms += _rms(message.samples);
+        } else {
+          debugHits++;
+        }
+        if (debugFrames == _debugSummaryEvery) {
+          final misses = debugFrames - debugHits;
+          final averageMissedRms = misses == 0 ? 0.0 : debugMissedRms / misses;
+          debugPrint(
+            '[tuner] frames=$debugFrames hits=$debugHits sampleRate=$sampleRate '
+            'avgMissedRms=${averageMissedRms.toStringAsFixed(4)}',
+          );
+          debugFrames = 0;
+          debugHits = 0;
+          debugMissedRms = 0;
+        }
+      }
+
       output.send(
         detection == null ? null : NoteMapper.fromFrequency(detection.frequency),
       );
     }
   });
+}
+
+/// Root-mean-square of [samples] for debug diagnostics only.
+double _rms(Float32List samples) {
+  if (samples.isEmpty) {
+    return 0;
+  }
+  var sum = 0.0;
+  for (final sample in samples) {
+    sum += sample * sample;
+  }
+  return math.sqrt(sum / samples.length);
 }

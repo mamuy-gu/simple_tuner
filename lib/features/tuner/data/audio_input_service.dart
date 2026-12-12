@@ -61,7 +61,7 @@ abstract interface class TunerAudioSource {
 final class AudioInputService implements TunerAudioSource {
   new({
     AudioRecorder? recorder,
-    this._frameSize = 4096,
+    this._frameSize = 8192,
     this._requestedSampleRate = 44100,
   }) : _recorder = recorder ?? AudioRecorder(),
        _sampleRate = _requestedSampleRate;
@@ -220,6 +220,9 @@ final class AudioInputService implements TunerAudioSource {
   void _onConfigChanged(RecordConfig config) {
     if (config.sampleRate > 0) {
       _sampleRate = config.sampleRate;
+    }
+    if (kDebugMode) {
+      debugPrint('[tuner] effective sampleRate=${config.sampleRate}');
     }
   }
 
