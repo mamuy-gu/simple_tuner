@@ -14,7 +14,7 @@ final class PitchDetector {
     this.sampleRate = 44100,
     this.minFrequency = 32.7032,
     this.maxFrequency = 4186.009,
-    this.rmsThreshold = 0.004,
+    this.rmsThreshold = 0.0015,
     this.yinThreshold = 0.15,
   });
 
