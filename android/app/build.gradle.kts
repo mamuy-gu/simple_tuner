@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.example.simple_tuner"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android 13.1 requires compiling against API 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
