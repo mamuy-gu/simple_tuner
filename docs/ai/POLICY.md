@@ -1,8 +1,8 @@
 # AI context policy
 
-This repository keeps its AI setup in three layers. The same model is meant to
-be copied to other Flutter projects: portable rules live in skills, project
-bindings live in `AGENTS.md`.
+A project's AI setup lives in three layers. The reusable parts ship in the
+`flutter-ai-seed` repository and are deployed with its `flutter_ai_seed` CLI;
+portable rules live in skills, project bindings live in `AGENTS.md`.
 
 ## One home per rule
 
@@ -63,22 +63,29 @@ profile.
 
 ## Sharing with another project
 
-Variant 1 (current): copy `docs/ai/AGENTS.template.md`, fill in the profile, and
-copy the needed `flutter-*` skills from `.agents/skills/`. Install the external
-base set listed in `docs/ai/SKILL-CATALOG.md`.
+The portable skills, the profile template and the configs are published in
+`flutter-ai-seed` (`https://github.com/mamuy-gu/flutter-ai-seed`). Install them
+into a project with the CLI and keep only the profile local:
 
-Variant 2 (when two or more projects use the setup): publish the portable skills
-as a git source and install them with
-`npx skills add <owner>/<repo> --skill 'flutter-*'`. Keep the profile local and
-review updates before merging.
+```sh
+flutter_ai_seed init --project /path/to/project --answers answers.json
+```
+
+The installer copies the portable skills, renders `AGENTS.md` from the
+template and your answers, copies the configs, and records `ai-seed.lock.json`.
+`flutter_ai_seed update` refreshes the managed files and re-renders the profile
+without re-asking; it skips files edited by hand unless `--force` is passed.
+
+Do not copy skills by hand between projects. Change a skill in `flutter-ai-seed`
+and update the projects, so there is one source of truth.
 
 ## Checklist for a new project
 
-1. Copy `docs/ai/AGENTS.template.md` to `AGENTS.md`.
-2. Fill the "Project profile" block.
-3. Copy the portable `flutter-*` skills that the project needs.
-4. Install the external skills listed in `docs/ai/SKILL-CATALOG.md`.
-5. Run the skills lint and the test command from the profile.
+1. Run `flutter_ai_seed init --project <project> --answers answers.json`.
+2. Review the rendered `AGENTS.md` and the adopted configs.
+3. Install the external skills printed by the installer with the skills CLI.
+4. Run the skills lint and the test command from the profile.
+5. Commit `ai-seed.lock.json` together with the installed files.
 6. Do not edit installed skill copies; update them with the skills CLI instead.
 
 ## Smells

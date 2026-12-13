@@ -5,22 +5,21 @@ helper skills that support them. A **slot** is a documented capability without
 a local skill yet: create or install it when a project needs it. Installed
 skills are kept so another project can use them without a reinstall.
 
-## Active in simple_tuner
+## Active skills
 
 ### UI and theming
 
-- Portable skill: `flutter-theming-and-ui` — tokens, no hardcoded values,
-  directional widgets, adaptive layout, accessibility.
-- Installed: `material-3`, `flutter-layout-spacing`,
-  `flutter-build-responsive-layout`, `flutter-fix-layout-issues`.
-- Optional: `flutter-add-widget-preview` for widget previews; the project has
-  no preview setup yet.
+- Portable skills: `flutter-theming-and-ui` (tokens, directional widgets,
+  adaptive layout, accessibility) and `flutter-layout-spacing` (gaps and
+  padding).
+- Installed: `material-3`, `flutter-build-responsive-layout`,
+  `flutter-fix-layout-issues`.
+- Optional: `flutter-add-widget-preview` for widget previews.
 
 ### State management and architecture
 
-- Portable skill: none; the profile lists the Bloc trio directly.
-- Profile: `flutter-bloc-conventions`, `flutter-bloc-architecture`,
-  `flutter-bloc-ui-performance`.
+- Portable skills: `flutter-bloc-architecture`, `flutter-bloc-conventions`,
+  `flutter-bloc-ui-performance`; the profile lists them as the state trio.
 - Installed: `flutter-apply-architecture-best-practices` for the UI/Logic/Data
   layering.
 - Slot for other projects: `flutter-state-management` — a router for whichever
@@ -30,8 +29,8 @@ skills are kept so another project can use them without a reinstall.
 
 - Portable skill: `dart-copy-with-nullable` — clearing nullable fields in
   `copyWith` through a typed `Nullable` value object, with no sentinels or
-  casts.
-- Project code: `lib/core/nullable.dart`, used by `TunerState.copyWith`.
+  casts. The project keeps the wrapper in its shared core layer next to the
+  states that use it.
 
 ### Testing
 
@@ -64,13 +63,13 @@ skills are kept so another project can use them without a reinstall.
   update skills, validate, share with other projects.
 - Installed: `skills-lint-setup`, `skills-lint-validation`.
 
-### Dart language and docs (reusable references)
+### Dart language and docs
 
-- No local skill; use the installed references directly.
-- `dart-code-style`, `dart-dot-shorthands`, `dart-class-member-order`,
-  `dart-modern-features` — mandatory before code (see the profile).
-- `dart-use-primary-constructors`,
-  `dart-private-named-parameters`, `dart-use-pattern-matching`,
+- Portable skills: `dart-code-style`, `dart-dot-shorthands`,
+  `dart-class-member-order`, `dart-private-named-parameters` — mandatory
+  before code (see the profile).
+- Installed references: `dart-modern-features`,
+  `dart-use-primary-constructors`, `dart-use-pattern-matching`,
   `dart-write-documentation`, `dart-use-doc-examples`, `effective-dart`.
 
 ### Cross-cutting
@@ -105,4 +104,6 @@ skills are kept so another project can use them without a reinstall.
 
 Follow `docs/ai/POLICY.md`: one task, no project-specific values, the trigger in
 the description, validate with the project's skills lint. Do not duplicate an
-installed skill; reference it from the portable skill instead.
+installed skill; reference it from the portable skill instead. Add the skill to
+`flutter-ai-seed` (the seed repo) so every project gets it through
+`flutter_ai_seed update`, rather than editing a single project in place.

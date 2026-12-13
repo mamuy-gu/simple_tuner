@@ -51,6 +51,8 @@ config instead.
 
 ## Sharing with another project
 
-Copy the profile template, fill it in, copy the portable skills the project
-needs, and install the external base set from the catalog. The profile stays
-local to each project.
+The portable skills, profile template and configs live in `flutter-ai-seed`
+(`https://github.com/mamuy-gu/flutter-ai-seed`). Install and update them with
+the `flutter_ai_seed` CLI instead of copying files by hand. Change a rule in
+the seed once, then run `flutter_ai_seed update` in the projects that use it.
+The profile stays local to each project.

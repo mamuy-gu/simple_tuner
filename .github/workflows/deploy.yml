@@ -38,10 +38,8 @@ jobs:
 
       - name: Analyze
         run: flutter analyze
-
       - name: Bloc lint
         run: dart run bloc_tools:bloc lint .
-
       - name: Test
         run: flutter test
 
