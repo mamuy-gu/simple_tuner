@@ -2,7 +2,7 @@
 
 ## Project profile
 
-- SDK: FVM with Flutter 3.50.2 (`.fvmrc`); run every
+- SDK: Flutter 3.50.2 via FVM (`.fvmrc`); run every
   command through `fvm flutter ...` / `fvm dart ...`, never a global `flutter`/`dart`.
 - Platforms: Android, iOS, Web.
 - State: `flutter_bloc`. `main.dart` adds `TunerStarted` when the BLoC is created; the feature has no manual start or stop action.
